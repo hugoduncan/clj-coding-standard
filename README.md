@@ -29,47 +29,78 @@ check finds decorated comments. More are planned.
 
 ## Installation
 
-Clone this repository. Run these commands from its root, with `PROJECT` set
-to the path of your project.
+The three parts are independent, so install only those that you want. This repository is
+private, so you need access to it. For the skill and the linter configuration, clone it and
+run the commands from its root, with `PROJECT` set to the path of your project.
 
-**Skill:** copy the directory to the location where your agent finds skills.
-For example, for Claude Code:
+### Skill
+
+Copy the directory to the location where your agent finds skills. For example, for Claude
+Code:
 
 ```bash
 mkdir -p "$PROJECT/.claude/skills"
 cp -R skills/clojure-coding-standards "$PROJECT/.claude/skills/"
 ```
 
-**Linter configuration:** install
-[clj-kondo](https://github.com/clj-kondo/clj-kondo), then copy the directory:
+### Linter configuration
+
+1. Install [clj-kondo](https://github.com/clj-kondo/clj-kondo).
+2. Copy the directory:
+
+   ```bash
+   mkdir -p "$PROJECT/.clj-kondo"
+   cp -R clj-kondo/clj-standards "$PROJECT/.clj-kondo/"
+   ```
+
+3. Add the path to `.clj-kondo/config.edn` in your project:
+
+   ```clojure
+   {:config-paths ["clj-standards"]}
+   ```
+
+### Source checker
+
+1. Install [Babashka](https://babashka.org), Java, Git and clj-kondo.
+2. Add the library and the task to `bb.edn` in your project. If the file exists, add the
+   entries to its `:deps` and `:tasks` maps:
+
+   ```clojure
+   {:deps {io.github.hugoduncan/clj-coding-standard
+           {:git/url "git@github.com:hugoduncan/clj-coding-standard.git"
+            :git/sha "6ce12ecd1b98650e77a5bd5a46b4e47931cb9778"}}
+    :tasks
+    {source-lint
+     {:doc      "Check the comments in Clojure code"
+      :requires ([clj-standards.source-lint :as source-lint])
+      :task     (source-lint/run)}}}
+   ```
+
+3. Run `bb source-lint`. The first run downloads the library.
+
+To check each commit with [pre-commit](https://pre-commit.com), add this hook to `repos` in
+`.pre-commit-config.yaml`:
+
+```yaml
+- repo: local
+  hooks:
+    - id: source-lint
+      name: source-lint
+      entry: bb source-lint
+      language: system
+      pass_filenames: false
+      always_run: true
+```
+
+### Update
+
+For the skill and the linter configuration, pull this repository, delete the copied
+directory in your project, and copy it again. For the source checker, replace `:git/sha`
+with the latest commit:
 
 ```bash
-mkdir -p "$PROJECT/.clj-kondo"
-cp -R clj-kondo/clj-standards "$PROJECT/.clj-kondo/"
+git ls-remote git@github.com:hugoduncan/clj-coding-standard.git refs/heads/master
 ```
-
-Add the path to `.clj-kondo/config.edn` in your project:
-
-```clojure
-{:config-paths ["clj-standards"]}
-```
-
-**Source checker:** install [Babashka](https://babashka.org), Java and clj-kondo. Then add
-the library and the task to `bb.edn` in your project:
-
-```clojure
-{:deps {io.github.hugoduncan/clj-coding-standard
-        {:git/url "git@github.com:hugoduncan/clj-coding-standard.git"
-         :git/sha "SHA"}}
- :tasks
- {source-lint
-  {:doc      "Check the comments in Clojure code"
-   :requires ([clj-standards.source-lint :as source-lint])
-   :task     (source-lint/run)}}}
-```
-
-Replace `SHA` with the full commit SHA of the version that you want. To find the latest,
-run `git rev-parse origin/master` in your clone.
 
 ## Usage
 
