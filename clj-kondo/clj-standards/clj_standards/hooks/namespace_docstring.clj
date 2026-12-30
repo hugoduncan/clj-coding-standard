@@ -12,7 +12,7 @@
   "Return true if `node` is a map with the key `:doc`."
   [node]
   (and (api/map-node? node)
-       (boolean (some doc-key? (take-nth 2 (:children node))))))
+       (boolean (some doc-key? (eduction (take-nth 2) (:children node))))))
 
 (defn check-ns
   "Report a finding if an `ns` form has no docstring.

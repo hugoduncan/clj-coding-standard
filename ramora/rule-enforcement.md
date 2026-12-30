@@ -32,7 +32,7 @@ replaces the shared hook without a warning.
 | --- | --- | --- |
 | Docstring before the arguments | Checked | `:misplaced-docstring` |
 | 800 lines or fewer in a file | None | Source: count the lines |
-| No lazy sequences | Partial | `:discouraged-var` finds `lazy-seq` and five functions. Configuration can add others, such as `for` and `concat` |
+| No lazy sequences | Partial | `:discouraged-var` finds `lazy-seq` and 17 functions. Configuration can add others, such as `for` and `concat` |
 
 ## Language constructs
 
@@ -44,9 +44,9 @@ replaces the shared hook without a warning.
 | Prefer pure functions | Review | Effects can be necessary |
 | Prefer protocols to multimethods | Checked | `:discouraged-var` |
 | No exceptions for control flow | Review | Needs the intent |
-| No dynamic resolution | Partial | `:discouraged-var` finds `requiring-resolve`. Configuration can add `resolve` and others |
+| No dynamic resolution | Partial | `:discouraged-var` finds `requiring-resolve`, `resolve`, `ns-resolve`, `find-var` and `intern` |
 | Unambiguous local names | Partial | `:shadowed-fn-param`. Analysis can find other locals that hide a local |
-| Compose pipelines from transducers | Partial | `:discouraged-var` finds five functions |
+| Compose pipelines from transducers | Partial | `:discouraged-var` finds 17 functions |
 | Use `eduction` for streaming | Review | Needs the intent |
 | Unique names | Partial | `:shadowed-var` and `:redefined-var`. A hook on `ns` can find excluded `clojure.core` names |
 
@@ -74,12 +74,13 @@ replaces the shared hook without a warning.
 | BDD-style forms | Partial | `:clj-standards/missing-testing`, a hook on `deftest`, requires `testing` with a description. Review the wording |
 | Fixtures in `test-resources` | Review | A path can be calculated |
 | Informative assertions | Partial | `:missing-test-assertion` and `:is-message-not-string`. A hook can find compound assertions |
+| Expected value first | Partial | `:equals-expected-position` finds a constant in the second position |
 | No `use-fixtures` | Checked | `:discouraged-var` |
 | Independent tests | Review | Needs the behaviour at run time |
 | Deterministic, without sleeps | Partial | `:discouraged-java-method` finds `Thread/sleep`, but not other sleeps |
 | No test code in production code | Review | Needs the intent |
-| No source inspection | Partial | `:discouraged-var` finds `source`. Configuration can add `source-fn` |
-| Prefer testing without mocks | Partial | `:discouraged-var` finds `with-redefs`. Configuration can add `with-redefs-fn` |
+| No source inspection | Partial | `:discouraged-var` finds `source` and `source-fn` |
+| Prefer testing without mocks | Partial | `:discouraged-var` finds `with-redefs`, `with-redefs-fn` and `alter-var-root` |
 
 ## Test names
 

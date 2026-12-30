@@ -1,7 +1,11 @@
-(ns requiring-resolve.passing
-  "Examples for the requiring-resolve rule."
+(ns dynamic-resolution.passing
+  "Examples for the dynamic-resolution rule."
   (:require
    [clojure.string :as str]))
+
+(def separator
+  "Text between two items."
+  ", ")
 
 (defn blank?
   "Return true if `text` has only whitespace."

@@ -1,0 +1,12 @@
+{"src/dynamic_resolution/failing.clj"
+ [{:type :discouraged-var :level :warning :row 7 :col 4
+   :message "Require the namespace explicitly instead of resolving it dynamically."}
+  {:type :discouraged-var :level :warning :row 12 :col 4
+   :message "Require the namespace explicitly instead of resolving it dynamically."}
+  {:type :discouraged-var :level :warning :row 13 :col 4
+   :message "Require the namespace explicitly instead of resolving it dynamically."}
+  {:type :discouraged-var :level :warning :row 14 :col 4
+   :message "Require the namespace explicitly instead of resolving it dynamically."}
+  {:type :discouraged-var :level :warning :row 19 :col 3
+   :message "Define the var with def instead of interning it."}]
+ "src/dynamic_resolution/passing.clj" []}

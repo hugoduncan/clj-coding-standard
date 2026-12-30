@@ -18,7 +18,33 @@
   {:type :discouraged-var :level :warning :row 20 :col 8
    :message "Prefer the transducer arity of map."}
   {:type :discouraged-var :level :warning :row 21 :col 8
-   :message "Prefer the transducer arity of filter."}]
+   :message "Prefer the transducer arity of filter."}
+  {:type :discouraged-var :level :warning :row 27 :col 4
+   :message "Prefer the transducer arity of mapcat."}
+  {:type :discouraged-var :level :warning :row 28 :col 4
+   :message "Prefer the transducer arity of mapcat."}
+  {:type :discouraged-var :level :warning :row 29 :col 4
+   :message "Prefer the transducer arity of map-indexed."}
+  {:type :discouraged-var :level :warning :row 30 :col 4
+   :message "Prefer the transducer arity of keep-indexed."}
+  {:type :discouraged-var :level :warning :row 31 :col 4
+   :message "Prefer the transducer arity of partition-all."}
+  {:type :discouraged-var :level :warning :row 32 :col 4
+   :message "Prefer the transducer arity of partition-by."}
+  {:type :discouraged-var :level :warning :row 33 :col 4
+   :message "Prefer the transducer arity of distinct."}
+  {:type :discouraged-var :level :warning :row 34 :col 4
+   :message "Prefer the transducer arity of dedupe."}
+  {:type :discouraged-var :level :warning :row 35 :col 4
+   :message "Prefer the transducer arity of interpose."}
+  {:type :discouraged-var :level :warning :row 36 :col 4
+   :message "Prefer the transducer arity of drop."}
+  {:type :discouraged-var :level :warning :row 37 :col 4
+   :message "Prefer the transducer arity of take-while."}
+  {:type :discouraged-var :level :warning :row 38 :col 4
+   :message "Prefer the transducer arity of drop-while."}
+  {:type :discouraged-var :level :warning :row 39 :col 4
+   :message "Prefer the transducer arity of take-nth."}]
  "src/transducer_arities/passing.clj" []
  "test/transducer_arities/failing_test.clj"
  [{:type :discouraged-var :level :warning :row 9 :col 18

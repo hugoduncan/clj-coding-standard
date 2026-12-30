@@ -13,6 +13,7 @@
 
   :missing-test-assertion {:level :error}
   :is-message-not-string {:level :error}
+  :equals-expected-position {:level :warning :only-in-test-assertion true}
   :clj-standards/var-alias {:level :error}
   :clj-standards/missing-namespace-docstring {:level :warning}
   :clj-standards/generic-test-name {:level :error}
@@ -31,6 +32,22 @@
    clojure.core/requiring-resolve
    {:level :warning
     :message "Require the namespace explicitly instead of resolving it dynamically."}
+
+   clojure.core/resolve
+   {:level :warning
+    :message "Require the namespace explicitly instead of resolving it dynamically."}
+
+   clojure.core/ns-resolve
+   {:level :warning
+    :message "Require the namespace explicitly instead of resolving it dynamically."}
+
+   clojure.core/find-var
+   {:level :warning
+    :message "Require the namespace explicitly instead of resolving it dynamically."}
+
+   clojure.core/intern
+   {:level :warning
+    :message "Define the var with def instead of interning it."}
 
    clojure.core/lazy-seq
    {:level :warning
@@ -60,7 +77,67 @@
    clojure.core/take
    {:level :warning
     :arities #{2}
-    :message "Prefer the transducer arity of take."}}}
+    :message "Prefer the transducer arity of take."}
+
+   clojure.core/mapcat
+   {:level :warning
+    :arities #{2 3 4 :varargs}
+    :message "Prefer the transducer arity of mapcat."}
+
+   clojure.core/map-indexed
+   {:level :warning
+    :arities #{2}
+    :message "Prefer the transducer arity of map-indexed."}
+
+   clojure.core/keep-indexed
+   {:level :warning
+    :arities #{2}
+    :message "Prefer the transducer arity of keep-indexed."}
+
+   clojure.core/partition-all
+   {:level :warning
+    :arities #{2}
+    :message "Prefer the transducer arity of partition-all."}
+
+   clojure.core/partition-by
+   {:level :warning
+    :arities #{2}
+    :message "Prefer the transducer arity of partition-by."}
+
+   clojure.core/distinct
+   {:level :warning
+    :arities #{1}
+    :message "Prefer the transducer arity of distinct."}
+
+   clojure.core/dedupe
+   {:level :warning
+    :arities #{1}
+    :message "Prefer the transducer arity of dedupe."}
+
+   clojure.core/interpose
+   {:level :warning
+    :arities #{2}
+    :message "Prefer the transducer arity of interpose."}
+
+   clojure.core/drop
+   {:level :warning
+    :arities #{2}
+    :message "Prefer the transducer arity of drop."}
+
+   clojure.core/take-while
+   {:level :warning
+    :arities #{2}
+    :message "Prefer the transducer arity of take-while."}
+
+   clojure.core/drop-while
+   {:level :warning
+    :arities #{2}
+    :message "Prefer the transducer arity of drop-while."}
+
+   clojure.core/take-nth
+   {:level :warning
+    :arities #{2}
+    :message "Prefer the transducer arity of take-nth."}}}
 
  :hooks
  {:analyze-call
@@ -90,6 +167,18 @@
      {:level :warning
       :message "Pass the dependency as an argument instead of redefining it."}
 
+     clojure.core/with-redefs-fn
+     {:level :warning
+      :message "Pass the dependency as an argument instead of redefining it."}
+
+     clojure.core/alter-var-root
+     {:level :warning
+      :message "Pass the dependency as an argument instead of redefining it."}
+
      clojure.repl/source
+     {:level :error
+      :message "Test behaviour instead of inspecting source forms."}
+
+     clojure.repl/source-fn
      {:level :error
       :message "Test behaviour instead of inspecting source forms."}}}}}}

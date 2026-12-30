@@ -6,3 +6,13 @@
   [f]
   (with-redefs [println (constantly nil)]
     (f)))
+
+(defn silently-with-function
+  "Call `f` without output, with the function form."
+  [f]
+  (with-redefs-fn {#'println (constantly nil)} f))
+
+(defn warn-on-reflection!
+  "Make the compiler report reflection in all threads."
+  []
+  (alter-var-root #'*warn-on-reflection* (constantly true)))

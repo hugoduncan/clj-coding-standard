@@ -1,5 +1,7 @@
 {"src/source_inspection/passing.clj" []
  "test/source_inspection/failing_test.clj"
  [{:type :discouraged-var :level :error :row 11 :col 38
+   :message "Test behaviour instead of inspecting source forms."}
+  {:type :discouraged-var :level :error :row 16 :col 24
    :message "Test behaviour instead of inspecting source forms."}]
  "test/source_inspection/passing_test.clj" []}

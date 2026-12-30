@@ -27,7 +27,8 @@ rule in D10.
 - `resolve`, `ns-resolve`, `find-var` and `intern` give a finding.
 - The lazy arities of `mapcat`, `map-indexed`, `keep-indexed`, `partition-all`,
   `partition-by`, `distinct`, `dedupe`, `interpose`, `drop`, `take-while`, `drop-while`
-  and `take-nth` give a finding, and the transducer arities do not.
+  and `take-nth` give a finding, and the transducer arities do not. `partition-all` with a
+  step has no transducer arity, and gives no finding.
 - `with-redefs-fn`, `alter-var-root` and `source-fn` give a finding in tests only.
 - An assertion with a constant expected value in the second position gives a finding. An
   ordinary comparison does not.

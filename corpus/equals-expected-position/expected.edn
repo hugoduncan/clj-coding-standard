@@ -1,0 +1,7 @@
+{"src/equals_expected_position/passing.clj" []
+ "test/equals_expected_position/failing_test.clj"
+ [{:type :equals-expected-position :level :warning :row 9 :col 20
+   :message "Write expected value first"}
+  {:type :equals-expected-position :level :warning :row 10 :col 23
+   :message "Write expected value first"}]
+ "test/equals_expected_position/passing_test.clj" []}
