@@ -131,3 +131,23 @@
       (testing "does not change another shared rule"
         (is (= #{[:discouraged-var :warning]}
                (levels "corpus/defmulti")))))))
+
+(deftest local-configuration-changes-the-line-length-limit
+  ;; D15: a project can have its own limit. It gives only the limit, so the level
+  ;; and the exception for URLs must continue to apply.
+  (testing "a project with its own limit"
+    (doseq [[label limit expected]
+            [["a lower limit" 89
+              {"src/line_length/failing.clj" [[6 :warning] [11 :warning] [13 :warning]]
+               "src/line_length/passing.clj" [[6 :warning]]}]
+             ["a higher limit" 91
+              {"src/line_length/failing.clj" []
+               "src/line_length/passing.clj" []}]]]
+      (testing (str "gets a finding for each line that is longer than " label)
+        (with-consumer-project
+          [project-dir {:example-dir  "corpus/line-length"
+                        :local-config {:linters
+                                       {:line-length {:max-line-length limit}}}}]
+          (is (= expected
+                 (update-vals (lint project-dir)
+                              #(mapv (juxt :row :level) %)))))))))

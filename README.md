@@ -168,6 +168,19 @@ sleeps, mocks and source inspection in tests are in the group `clj-standards-tes
   {:linters {:discouraged-var {clojure.core/with-redefs {:level :off}}}}}}
 ```
 
+To change the maximum length of a line, which is 90 characters by default, set
+`:max-line-length`:
+
+```clojure
+{:config-paths ["clj-standards"]
+ :linters {:line-length {:max-line-length 100}}}
+```
+
+This limit applies to all the code of a project, because clj-kondo does not obey
+`:config-in-ns` for `:line-length`. A line that contains a URL can be longer. An ignore
+comment permits long lines in the next form, but not in a comment outside a form. For such a
+comment, set `:exclude-pattern` to a regular expression that finds the line.
+
 To permit one form, put an ignore comment before it and give the reason. For example, a
 var alias is necessary to keep a function before other code replaces it:
 

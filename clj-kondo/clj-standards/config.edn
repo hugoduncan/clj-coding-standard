@@ -11,6 +11,9 @@
   :redundant-declare {:level :error}
   :namespace-name-mismatch {:level :error}
 
+  ;; An author cannot split a URL.
+  :line-length {:level :warning :max-line-length 90 :exclude-urls true}
+
   :missing-test-assertion {:level :error}
   :is-message-not-string {:level :error}
   :equals-expected-position {:level :warning :only-in-test-assertion true}
@@ -58,7 +61,8 @@
 
    clojure.core/lazy-seq
    {:level :warning
-    :message "Use a transducer, an eduction or an eager function instead of a lazy sequence."}
+    :message
+    "Use a transducer, an eduction or an eager function instead of a lazy sequence."}
 
    ;; Allow the transducer arities of these functions.
    clojure.core/map

@@ -20,6 +20,8 @@ Language-level Clojure coding standards for maintainable, readable code.
 - **Doc strings** always come **before** the argument vector. The exception is a method in
   `defprotocol`, which must have its docstring after its argument vectors
 - **File size limit**: 800 lines maximum per file
+- **Line length limit**: 90 characters maximum per line, unless the clj-kondo configuration
+  of the project sets a different `:max-line-length`. A line with a URL can be longer
 - **No lazy sequences** unless explicitly required. Use a transducer, an `eduction` or
   an eager function instead
 

@@ -1,0 +1,8 @@
+{"src/line_length/failing.clj"
+ [{:type :line-length :level :warning :row 6 :col 91
+   :message "Line is longer than 90 characters."}
+  {:type :line-length :level :warning :row 11 :col 91
+   :message "Line is longer than 90 characters."}
+  {:type :line-length :level :warning :row 13 :col 91
+   :message "Line is longer than 90 characters."}]
+ "src/line_length/passing.clj" []}

@@ -8,8 +8,10 @@
    :task     (act/run)}
 
   cljdev
-  {:doc        "Reload changes and run affected tests in the project REPL: bb cljdev check"
-   :extra-deps {cljdev/cljdev {:local/root "../../clj-dev-loop/clj-dev-loop-master/projects/cljdev"}}
+  {:doc        "Reload changes and run affected tests in a REPL: bb cljdev check"
+   :extra-deps {cljdev/cljdev
+                {:local/root
+                 "../../clj-dev-loop/clj-dev-loop-master/projects/cljdev"}}
    :task       cljdev.cli.main/-main}
 
   code-format
