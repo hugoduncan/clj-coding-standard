@@ -57,6 +57,23 @@
   [[project-dir options] & body]
   `(call-with-consumer-project ~options (fn [~project-dir] ~@body)))
 
+(defn write-files!
+  "Write files in `project-dir`, and make their directories.
+
+   `contents` is a map from the relative path of each file to its text."
+  [project-dir contents]
+  (doseq [[path content] contents
+          :let           [file (fs/file project-dir path)]]
+    (fs/create-dirs (fs/parent file))
+    (spit file content)))
+
+(defn isolated-env
+  "Return the environment variables that hide the user's home configuration.
+
+   clj-kondo then reads `.xdg/clj-kondo/config.edn` in `project-dir` in its place."
+  [project-dir]
+  {"XDG_CONFIG_HOME" (str (fs/path project-dir ".xdg"))})
+
 (defn- run-clj-kondo
   "Run clj-kondo on `paths` in `project-dir` and return its findings.
 
@@ -68,8 +85,7 @@
                 :out       :string
                 :err       :string
                 :continue  true
-                ;; Ignore the configuration in the user's home directory.
-                :extra-env {"XDG_CONFIG_HOME" (str (fs/path project-dir ".xdg"))}}
+                :extra-env (isolated-env project-dir)}
                "clj-kondo" "--config" "{:output {:format :edn}}" "--lint" paths)]
     ;; clj-kondo exits with 2 for warnings and with 3 for errors.
     (if (contains? #{0 2 3} exit)
@@ -84,7 +100,7 @@
               (map #(str (fs/relativize project-dir %))))
         paths))
 
-(defn- source-findings
+(defn source-findings
   "Return the findings of the source checker for `paths` in `project-dir`.
 
    The filenames are relative to the project, as those of clj-kondo."

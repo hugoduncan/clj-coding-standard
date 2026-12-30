@@ -3,18 +3,25 @@
   (:require
    [babashka.fs :as fs]
    [babashka.process :as process]
-   [clj-standards.consumer-project :refer [with-consumer-project]]
+   [clj-standards.consumer-project :refer [isolated-env source-findings
+                                           with-consumer-project write-files!]]
    [clj-standards.source-lint :as source-lint]
    [clojure.string :as str]
    [clojure.test :refer [deftest is testing]]))
 
-(def ^:private failing-example
-  "Example project with findings of the source checker."
-  "corpus/missing-intention-comment")
-
-(def ^:private passing-example
-  "Example project without tests, thus without findings of the source checker."
+(def ^:private example-dir
+  "Example project without findings of the source checker."
   "corpus/defmulti")
+
+(def ^:private uncommented-test
+  "Text of a file with one finding, a test without an intention comment."
+  "(ns example (:require [clojure.test :as t]))\n(t/deftest a (t/is true))\n")
+
+(def ^:private blank-lines
+  "Text that makes each file longer than the limit."
+  (str/join (repeat 800 "\n")))
+
+;;; Task
 
 (defn- install-task!
   "Register `source-lint` in the `bb.edn` file of `project-dir`.
@@ -36,37 +43,76 @@
   [project-dir task-options & args]
   (install-task! project-dir task-options)
   (select-keys (apply process/shell
-                      {:dir      (str project-dir)
-                       :out      :string
-                       :err      :string
-                       :continue true}
+                      {:dir       (str project-dir)
+                       :out       :string
+                       :err       :string
+                       :continue  true
+                       :extra-env (isolated-env project-dir)}
                       "bb" "source-lint" args)
                [:exit :out :err]))
+
+(defn- reported-files
+  "Return the filename in each finding of `result`, in the order of the output."
+  [result]
+  (into []
+        (map #(first (str/split % #":")))
+        (pop (str/split-lines (:out result)))))
 
 (deftest source-lint-reports-each-finding-and-fails
   ;; A commit hook needs the exit code. A person or an agent needs the location,
   ;; the correction, and the rule identifier for an opt-out.
-  (testing "source-lint in a project with violations"
-    (with-consumer-project [project-dir {:example-dir failing-example}]
-      (let [{:keys [exit out]} (run-source-lint project-dir {})
-            lines              (str/split-lines out)]
-        (testing "exits with the code for errors"
-          (is (= 3 exit)))
-        (testing "writes one line for each finding, and a summary"
-          (is (= 8 (count lines)))
-          (is (= (str "test/missing_intention_comment/failing_test.clj:6:12: "
-                      "error: Give the intention of the test in a comment "
-                      "before its first form. "
-                      "[:clj-standards/missing-intention-comment]")
-                 (nth lines 3)))
-          (is (= "errors: 7, warnings: 0" (peek lines))))))))
+  (testing "source-lint writes the findings in order of location, and a summary"
+    (with-consumer-project [project-dir {:example-dir example-dir}]
+      (write-files! project-dir
+                    {"test/a_test.clj" (str uncommented-test ";; ----\n")})
+      (is (= {:exit 3
+              :out  (str "test/a_test.clj:2:12: error: Give the intention of the "
+                         "test in a comment before its first form. "
+                         "[:clj-standards/missing-intention-comment]\n"
+                         "test/a_test.clj:3:1: error: Separate sections with a ;;; "
+                         "heading, without decoration. "
+                         "[:clj-standards/decorated-comment]\n"
+                         "errors: 2, warnings: 0\n")
+              :err  ""}
+             (run-source-lint project-dir {}))))))
 
 (deftest source-lint-without-violations-succeeds
   ;; A project that obeys the rules must pass its commit hook.
   (testing "source-lint in a project without violations exits with 0"
-    (with-consumer-project [project-dir {:example-dir passing-example}]
+    (with-consumer-project [project-dir {:example-dir example-dir}]
       (is (= {:exit 0 :out "errors: 0, warnings: 0\n" :err ""}
              (run-source-lint project-dir {}))))))
+
+(deftest source-lint-result-obeys-the-configured-level
+  ;; D6 uses the exit code to stop a commit.
+  (doseq [[level exit-code summary] [[:off 0 "errors: 0, warnings: 0"]
+                                     [:info 0 "errors: 0, warnings: 0"]
+                                     [:warning 2 "errors: 0, warnings: 1"]
+                                     [:error 3 "errors: 1, warnings: 0"]]]
+    (testing (str "a finding with the level " level)
+      (with-consumer-project
+        [project-dir {:example-dir  example-dir
+                      :local-config {:linters
+                                     {:clj-standards/missing-intention-comment
+                                      {:level level}}}}]
+        (write-files! project-dir {"test/a_test.clj" uncommented-test})
+        (let [{:keys [exit out]} (run-source-lint project-dir {})]
+          (testing "gives the exit code"
+            (is (= exit-code exit)))
+          (testing "is in the count for its level"
+            (is (= summary (peek (str/split-lines out))))))))))
+
+(deftest source-lint-ignores-the-configuration-in-the-home-directory
+  ;; A commit hook must give the same result for each author of a project.
+  (testing "a check that is off in the home directory gives a finding"
+    (with-consumer-project [project-dir {:example-dir example-dir}]
+      (write-files! project-dir
+                    {"test/a_test.clj" uncommented-test
+                     ".xdg/clj-kondo/config.edn"
+                     (pr-str {:linters {:clj-standards/missing-intention-comment
+                                        {:level :off}}})})
+      (is (= ["test/a_test.clj"]
+             (reported-files (run-source-lint project-dir {})))))))
 
 ;;; Configuration
 
@@ -78,23 +124,20 @@
    - `:ns-metadata`, text of the attribute map of the namespace
    - `:hint`, text before the namespace, and before the comment and the test"
   [{:keys [local-config ns-metadata hint]}]
-  (with-consumer-project [project-dir {:example-dir  passing-example
+  (with-consumer-project [project-dir {:example-dir  example-dir
                                        :local-config local-config}]
-    (let [file (fs/file project-dir "test" "example" "word_test.clj")]
-      (fs/create-dirs (fs/parent file))
-      (spit file
-            (str hint
-                 "\n(ns example.word-test " ns-metadata
-                 " (:require [clojure.test :as t]))\n"
-                 hint
-                 "\n;; ----\n"
-                 "(t/deftest a (t/testing \"a\" (t/is (= 1 1))))\n"
-                 (str/join (repeat 800 "\n"))))
+    (let [path "test/example/word_test.clj"]
+      (write-files! project-dir
+                    {path (str hint
+                               "\n(ns example.word-test " ns-metadata
+                               " (:require [clojure.test :as t]))\n"
+                               hint
+                               "\n;; ----\n"
+                               "(t/deftest a (t/testing \"a\" (t/is (= 1 1))))\n"
+                               blank-lines)})
       (into #{}
             (map (juxt :type :level))
-            (source-lint/findings
-             {:paths      [(str file)]
-              :config-dir (str (fs/path project-dir ".clj-kondo"))})))))
+            (source-findings project-dir [path])))))
 
 (def ^:private default-findings
   "Findings of the example file when a project changes nothing."
@@ -144,22 +187,53 @@
            "the metadata of the namespace"
            {:ns-metadata "{:clj-kondo/ignore true}"}
            "a hint before the form"  {:hint "#_:clj-kondo/ignore"}
+           "a hint with a space"     {:hint "#_ :clj-kondo/ignore"}
            ":exclude-files"          {:local-config {:exclude-files "word_test"}}}]
     (testing (str label " disables all checks")
       (is (= #{} (configured-findings options))))))
 
-(deftest configuration-for-a-namespace-has-priority-over-the-project
+(deftest more-specific-configuration-has-priority
   ;; A project can turn off a check, and then correct one namespace at a time.
-  (testing "a level for a namespace replaces the level of the project"
-    (let [at-level (fn [level]
-                     {:linters {:clj-standards/decorated-comment {:level level}}})]
-      (is (= (conj (disj default-findings
-                         [:clj-standards/decorated-comment :error])
-                   [:clj-standards/decorated-comment :warning])
-             (configured-findings
-              {:local-config (assoc (at-level :off)
-                                    :config-in-ns
-                                    {'example.word-test (at-level :warning)})}))))))
+  ;; clj-kondo has the same order of priority.
+  (let [linter       :clj-standards/decorated-comment
+        at-level     (fn [level] {:linters {linter {:level level}}})
+        with-group   (assoc (at-level :off)
+                            :ns-groups    [{:name 'examples :pattern "^example"}]
+                            :config-in-ns {'examples (at-level :info)})
+        with-ns      (assoc-in with-group
+                               [:config-in-ns 'example.word-test]
+                               (at-level :warning))
+        with-ns-meta (str "{:clj-kondo/config '" (pr-str (at-level :error)) "}")]
+    (doseq [[label level options]
+            [["a group of namespaces has priority over the project"
+              :info {:local-config with-group}]
+             ["a namespace has priority over its group"
+              :warning {:local-config with-ns}]
+             ["the metadata of a namespace has priority over the project files"
+              :error {:local-config with-ns :ns-metadata with-ns-meta}]]]
+      (testing label
+        (is (= (conj (disj default-findings [linter :error]) [linter level])
+               (configured-findings options)))))))
+
+(deftest configuration-for-a-namespace-applies-to-its-part-of-a-file
+  ;; A file can have more than one namespace. The comments above the first one,
+  ;; such as a licence, have no other namespace.
+  (doseq [[label namespace-name expected-rows]
+          [["the first namespace, with the comments above it" 'example.one [5]]
+           ["the second namespace" 'example.two [1 3]]]]
+    (testing (str "a check that is off for " label)
+      (with-consumer-project
+        [project-dir {:example-dir  example-dir
+                      :local-config {:config-in-ns
+                                     {namespace-name
+                                      {:linters {:clj-standards/decorated-comment
+                                                 {:level :off}}}}}}]
+        (write-files! project-dir
+                      {"src/example.clj" (str ";; ----\n(ns example.one)\n"
+                                              ";; ----\n(ns example.two)\n"
+                                              ";; ----\n")})
+        (is (= expected-rows
+               (mapv :row (source-findings project-dir ["src/example.clj"]))))))))
 
 (deftest configuration-for-another-namespace-has-no-effect
   ;; An opt-out must stay as narrow as its author wrote it.
@@ -170,17 +244,6 @@
                             :config-in-ns {'other.word-test {:ignore true}
                                            'others          {:ignore true}}}})))))
 
-(deftest source-lint-exit-code-obeys-the-configured-level
-  ;; D6 uses the exit code to stop a commit.
-  (doseq [[level exit-code] {:off 0 :info 0 :warning 2 :error 3}]
-    (testing (str "the level " level " gives the exit code " exit-code)
-      (with-consumer-project
-        [project-dir {:example-dir  failing-example
-                      :local-config {:linters
-                                     {:clj-standards/missing-intention-comment
-                                      {:level level}}}}]
-        (is (= exit-code (:exit (run-source-lint project-dir {}))))))))
-
 ;;; Long files
 
 (defn- long-file-locations
@@ -189,27 +252,21 @@
    `filename` is the name of the file, and `local-config` is the clj-kondo
    configuration of the project."
   [filename content local-config]
-  (with-consumer-project [project-dir {:example-dir  passing-example
+  (with-consumer-project [project-dir {:example-dir  example-dir
                                        :local-config local-config}]
-    (let [file (fs/file project-dir "src" filename)]
-      (spit file content)
+    (let [path (str "src/" filename)]
+      (write-files! project-dir {path content})
       (into []
             (comp (filter #(= :clj-standards/long-file (:type %)))
                   (map (juxt :row :col)))
-            (source-lint/findings
-             {:paths      [(str file)]
-              :config-dir (str (fs/path project-dir ".clj-kondo"))})))))
-
-(def ^:private blank-lines
-  "Text that makes each file longer than the limit."
-  (str/join (repeat 800 "\n")))
+            (source-findings project-dir [path])))))
 
 (deftest long-file-finding-is-at-the-first-form
   ;; The location controls which hints apply. A hint for one form must not permit
   ;; a long file, and a script without a namespace must also have a location.
   (doseq [[label expected filename content]
-          [["the ns form after a comment" [[2 1]] "a.clj"
-            (str ";; Licence\n(ns a)" blank-lines)]
+          [["the ns form after a comment and an ignored form" [[3 1]] "a.clj"
+            (str ";; Licence\n#_ignored\n(ns a)" blank-lines)]
            ["the first form of a script" [[3 1]] "a.bb"
             (str "#!/usr/bin/env bb\n\n(println 1)" blank-lines)]
            ["the first line without forms" [[1 1]] "a.clj"
@@ -246,74 +303,85 @@
 
 (deftest source-lint-examines-only-the-selected-paths
   ;; A person can examine one file, and a project can have other directories.
-  (with-consumer-project [project-dir {:example-dir failing-example}]
-    (let [script  "test/missing_intention_comment/failing_script_test.bb"
-          summary (fn [result] (peek (str/split-lines (:out result))))]
-      (testing "paths on the command line replace the default paths"
-        (is (= "errors: 1, warnings: 0"
-               (summary (run-source-lint project-dir {} script)))))
-      (testing "the notation of a path does not change the findings"
-        (doseq [paths [["."] ["./test"] ["test/"] ["test/../test"]
-                       ["test" "./test" script]]]
-          (testing (str "for " paths)
-            (is (= (:out (run-source-lint project-dir {}))
-                   (:out (apply run-source-lint project-dir {} paths)))))))
-      (testing "a path can be absolute, for a tool that gives such paths"
-        (is (= "errors: 7, warnings: 0"
-               (summary (run-source-lint project-dir {}
-                                         (str (fs/path project-dir "test")))))))
-      (testing "the option :default-paths replaces the built-in paths"
-        (is (= "errors: 1, warnings: 0"
-               (summary (run-source-lint project-dir {:default-paths [script]})))))
-      (testing "a project without the default paths has nothing to check"
-        (is (= {:exit 0 :out "No paths to check.\n" :err ""}
-               (run-source-lint project-dir {:default-paths ["absent"]})))))))
+  (with-consumer-project [project-dir {:example-dir example-dir}]
+    (write-files! project-dir {"src/a.clj"  uncommented-test
+                               "test/b.bb"  uncommented-test
+                               "other/c.bb" uncommented-test})
+    (doseq [[label expected task-options args]
+            [["the default paths are src and test"
+              ["src/a.clj" "test/b.bb"] {} []]
+             ["the option :default-paths replaces the built-in paths"
+              ["other/c.bb"] {:default-paths ["other"]} []]
+             ["paths on the command line replace the default paths"
+              ["test/b.bb"] {:default-paths ["other"]} ["test/b.bb"]]]]
+      (testing label
+        (is (= expected
+               (reported-files
+                (apply run-source-lint project-dir task-options args))))))))
+
+(deftest source-lint-result-does-not-depend-on-the-notation-of-paths
+  ;; A shell, a person and a commit hook write the same path differently.
+  (with-consumer-project [project-dir {:example-dir example-dir}]
+    (write-files! project-dir {"src/a.clj" uncommented-test
+                               "test/b.bb" uncommented-test})
+    (doseq [paths [["."]
+                   ["test" "src"]
+                   ["./src" "test/"]
+                   ["src/../src" "test"]
+                   ["./src/a.clj" "./test/b.bb"]
+                   ["src" "./src" "test" "test/b.bb"]]]
+      (testing (str "the paths " paths " give each file one time, in order")
+        (is (= ["src/a.clj" "test/b.bb"]
+               (reported-files (apply run-source-lint project-dir {} paths))))))
+    (testing "an absolute path gives an absolute filename"
+      (let [file (str (fs/path project-dir "src" "a.clj"))]
+        (is (= [file] (reported-files (run-source-lint project-dir {} file))))))))
 
 (deftest source-lint-examines-each-file-once-at-any-depth
   ;; The checker gives clj-kondo the directories that contain files, which can be in
   ;; each other. A file must not be absent from the result, or be there two times.
-  (with-consumer-project [project-dir {:example-dir passing-example}]
+  (with-consumer-project [project-dir {:example-dir example-dir}]
     (let [filenames ["root_test.clj" "test/a_test.clj" "test/b/c/d_test.clj"
                      "test/b/c/script_test.bb"]]
-      (doseq [filename filenames
-              :let     [file (fs/file project-dir filename)]]
-        (fs/create-dirs (fs/parent file))
-        (spit file (str "(ns example (:require [clojure.test :as t]))\n"
-                        "(t/deftest a (t/is (= 1 1)))\n")))
+      (write-files! project-dir (zipmap filenames (repeat uncommented-test)))
       (testing "the current directory gives one finding for each file"
-        (let [lines (str/split-lines (:out (run-source-lint project-dir {} ".")))]
-          (is (= filenames
-                 (into [] (map #(first (str/split % #":"))) (pop lines)))))))))
+        (is (= filenames
+               (reported-files (run-source-lint project-dir {} "."))))))))
 
 (deftest source-lint-does-not-examine-the-siblings-of-a-selected-file
   ;; A person who corrects one file must not get the errors of other files.
-  (with-consumer-project [project-dir {:example-dir passing-example}]
-    (spit (fs/file project-dir "src" "broken.clj") "(ns broken")
-    (spit (fs/file project-dir "src" "selected.clj") "(ns selected)\n")
+  (with-consumer-project [project-dir {:example-dir example-dir}]
+    (write-files! project-dir {"src/broken.clj"   "(ns broken"
+                               "src/selected.clj" "(ns selected)\n"})
     (testing "a syntax error in a sibling file has no effect"
       (is (= {:exit 0 :out "errors: 0, warnings: 0\n" :err ""}
              (run-source-lint project-dir {} "src/selected.clj"))))))
 
-(deftest source-lint-succeeds-for-a-directory-without-source-files
-  ;; A new project can have an empty source directory.
-  (with-consumer-project [project-dir {:example-dir passing-example}]
+(deftest source-lint-succeeds-without-source-files
+  ;; A new project can have no source files. A file of a different type is not
+  ;; source, so an error in it is not a finding of this checker.
+  (with-consumer-project [project-dir {:example-dir example-dir}]
     (fs/create-dirs (fs/path project-dir "empty"))
-    (testing "an empty directory has no findings"
-      (is (= {:exit 0 :out "errors: 0, warnings: 0\n" :err ""}
-             (run-source-lint project-dir {} "empty"))))))
+    (write-files! project-dir {"data/broken.edn" "{:a"})
+    (doseq [directory ["empty" "data"]]
+      (testing (str "the directory " directory " has no findings")
+        (is (= {:exit 0 :out "errors: 0, warnings: 0\n" :err ""}
+               (run-source-lint project-dir {} directory)))))
+    (testing "a project without the default paths has nothing to check"
+      (is (= {:exit 0 :out "No paths to check.\n" :err ""}
+             (run-source-lint project-dir {:default-paths ["absent"]}))))))
 
 (deftest source-lint-fails-for-input-that-it-cannot-check
   ;; If the checker ignored this input, a project would pass without a check.
-  (with-consumer-project [project-dir {:example-dir passing-example}]
-    (testing "a file with a syntax error gives an error"
-      (spit (fs/file project-dir "src" "broken.clj") "(ns broken")
-      (let [{:keys [exit out]} (run-source-lint project-dir {})]
-        (is (= 3 exit))
-        (is (str/includes? out "src/broken.clj:1:1: error: "))))
-    (testing "a path that does not exist gives an error"
-      (let [{:keys [exit out]} (run-source-lint project-dir {} "absent")]
-        (is (= 3 exit))
-        (is (str/includes? out "absent:0:0: error: "))))
+  (with-consumer-project [project-dir {:example-dir example-dir}]
+    (write-files! project-dir {"src/broken.clj" "(ns broken"})
+    (doseq [[label path location]
+            [["a file with a syntax error" "src" "src/broken.clj:1:1: error: "]
+             ["a path that does not exist" "absent" "absent:0:0: error: "]]]
+      (testing (str label " gives an error")
+        (let [{:keys [exit out]} (run-source-lint project-dir {} path)]
+          (is (= 3 exit))
+          (is (str/includes? out location)))))
     (testing "an option is not a path"
       (is (= {:exit 1 :out "" :err "Invalid argument: --fix\n"}
-             (run-source-lint project-dir {} "--fix"))))))
+             (run-source-lint project-dir {} "src" "--fix"))))))
