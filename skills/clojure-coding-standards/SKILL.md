@@ -58,6 +58,27 @@ use educe to build streaming pipelines
 
 Keep names unique - do not overload names, especially clojure.core names.
 
+### Macros
+
+Macros must lint correctly. If a macro binds symbols or has its own syntax, declare
+the syntax for clj-kondo. Use the first option that applies:
+
+1. `:clj-kondo/lint-as`, if a known macro has the same syntax.
+2. `:clj-kondo/macroexpand-hook true`, on the macro and on the helpers that it calls
+   during expansion.
+3. A hand-written hook.
+
+```clojure
+(defmacro with-counter
+  "Evaluate `body` with `counter` bound to a new counter that has value `start`."
+  {:clj-kondo/lint-as 'clojure.core/let}
+  [[counter start] & body]
+  `(let [~counter (atom ~start)] ~@body))
+```
+
+Do not ignore `:unresolved-symbol` to hide the problem, because that also hides real
+errors.
+
 ### Simplicity
 - Write each function so that a reader can understand it from its local source
 - Keep computation and flow control in separate functions
@@ -94,7 +115,8 @@ Within a project:
 ### Testing Best Practices
 - **Filesystem fixtures**: Use test-resources in test-specific sub-directories
 - **Informative assertions**: Write assertions that provide debugging info when they fail
-- **No use-fixtures**: Prefer `(with-xxx [args] ...)` macros for setup/teardown
+- **No use-fixtures**: Prefer `(with-xxx [args] ...)` macros for setup/teardown.
+  Declare their syntax, as [Macros](#macros) specifies
 - **Isolation**: Each test should be independent
 - **Deterministic**: tests should be deterministic and repeatable. no sleeps.
 - **Non-intrusive**: there should not be test specific code in production code

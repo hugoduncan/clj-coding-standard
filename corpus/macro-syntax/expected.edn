@@ -1,0 +1,9 @@
+{"src/macro_syntax/failing.clj"
+ [{:type :unresolved-symbol :level :error :row 9 :col 36
+   :message "Unresolved symbol: counter"}
+  {:type :unresolved-symbol :level :error :row 17 :col 12
+   :message "Unresolved symbol: countr"}
+  {:type :unresolved-symbol :level :error :row 24 :col 12
+   :message "Unresolved symbol: aple-counter"}]
+ "src/macro_syntax/macros.clj" []
+ "src/macro_syntax/passing.clj" []}

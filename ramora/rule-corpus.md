@@ -15,8 +15,8 @@ of the repository:
 bb test
 ```
 
-The messages and locations are from clj-kondo v2026.04.15. A different version can give
-different results.
+The tests need clj-kondo 2026.05.25 or later. The messages and locations are correct for
+2026.12.07. A different version can give different results.
 
 ## Layout
 
@@ -56,5 +56,6 @@ A test fails if a rule in the configuration has no failing example.
 
 The namespace `clj-standards.consumer-project` copies an example to a temporary project
 and installs the configuration as [the README](../README.md) describes. Use
-`with-consumer-project` and `lint` in new tests. The option `:local-config` gives the
+`with-consumer-project` and `lint` in new tests. `lint` runs clj-kondo two times, because
+clj-kondo uses the syntax that macros declare only from the second run. The option `:local-config` gives the
 temporary project its own configuration.

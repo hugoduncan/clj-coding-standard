@@ -60,6 +60,14 @@ Run the linter on your source and test paths:
 clj-kondo --lint src test
 ```
 
+The skill tells authors to declare the syntax of macros for clj-kondo. The
+`:clj-kondo/macroexpand-hook` declaration needs clj-kondo 2026.05.25 or later. Older
+versions ignore it without a warning.
+
+clj-kondo writes these declarations to files in `.clj-kondo/`, and uses them in other
+files from the next run. Commit the generated files, but not `.clj-kondo/.cache`.
+Otherwise, the first run in a new checkout can report false errors.
+
 To change a rule, override it in your project's `.clj-kondo/config.edn`:
 
 ```clojure

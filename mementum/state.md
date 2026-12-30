@@ -16,7 +16,9 @@ A coding standard for Clojure and Babashka, with tools to help enforce it. See t
 - Tests lint the examples in `corpus/` with the clj-kondo configuration. See the
   [rule corpus](../ramora/rule-corpus.md) document.
 - Custom checks are planned but do not exist.
-- The coding skill contains only language-level rules, as requirement R1 specifies.
+- The coding skill contains only language-level rules, as requirement R1 specifies. The
+  rule for macros is the one exception.
+- The tests need clj-kondo 2026.05.25 or later on the `PATH`.
 - There are no open tasks.
 
 ## Where to look

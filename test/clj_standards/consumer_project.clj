@@ -83,6 +83,9 @@
 (defn lint
   "Lint the `src` and `test` directories of `project-dir`.
 
+   Run clj-kondo two times and use the second result. The first run stores the
+   syntax that macros declare, and the second run uses it.
+
    Return a map from the relative path of each file to a vector of its findings,
    in order of location. A file without findings has an empty vector."
   [project-dir]
@@ -90,6 +93,7 @@
                        (filter #(fs/exists? (fs/path project-dir %)))
                        ["src" "test"])
         no-finds (into {} (map #(vector % [])) (source-files project-dir paths))]
+    (run-clj-kondo project-dir paths)
     (->> (run-clj-kondo project-dir paths)
          (sort-by (juxt :filename :row :col :type))
          (reduce (fn [by-file finding]
