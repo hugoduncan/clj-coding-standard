@@ -13,4 +13,9 @@ current session, in the `cljstd` model.
   ∧ (∀c ∈ choices. analyze(agent, c, avoids(c, scope_creep)))
   ∧ (∀c ∈ choices. is_offering(agent, c, user) → provide(agent, analysis(c), user))
 
+Before you add or change project tooling, such as tasks, commit hooks or CI, read the
+[project tooling instructions](https://github.com/hugoduncan/project-tooling-setup). On the
+computer of the owner, they are in
+`../../project-tooling-setup/project-tooling-master/README.md`.
+
 Work independently.

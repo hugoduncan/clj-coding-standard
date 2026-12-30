@@ -19,6 +19,12 @@ repos:
         language: system
         pass_filenames: false
         always_run: true
+      - id: code-format
+        name: code-format
+        entry: bb code-format check
+        language: system
+        pass_filenames: false
+        always_run: true
       # Check all our own code on every commit, as a change to the shared
       # configuration can cause findings in files that are not part of the commit.
       - id: code-lint

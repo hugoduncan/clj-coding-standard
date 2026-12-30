@@ -28,6 +28,7 @@ A coding standard for Clojure and Babashka, with tools to help enforce it. See t
   rule for macros is the one exception.
 - The tests need clj-kondo 2026.05.25 or later on the `PATH`.
 - This repository uses its own clj-kondo configuration, through `.clj-kondo/config.edn`.
+- The tools follow the project tooling instructions. See [AGENTS.md](../AGENTS.md).
 - There are no open tasks.
 
 ## Where to look
@@ -49,6 +50,8 @@ bb pre-commit      # run the commit hooks on all tracked files
 bb act push -l     # list the CI jobs
 bb link-lint       # check the links in documents
 bb code-lint       # lint our own code with the shared configuration
+bb code-format fix # correct the format of our own code
+bb outdated        # report outdated dependencies
 bb test            # test the clj-kondo configuration on the corpus
 ```
 

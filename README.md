@@ -110,9 +110,12 @@ var alias is necessary to keep a function before other code replaces it:
 
 ## Development
 
-Install the commit hooks with `bb install-hooks`. They check the links in documents, lint
-our own code with the shared configuration, and run the tests. To run one check, use
-`bb link-lint`, `bb code-lint` or `bb test`. The [rule corpus](ramora/rule-corpus.md) document
+Install the commit hooks with `bb install-hooks`. They check the links in documents, check
+the format of our own code, lint it with the shared configuration, and run the tests. To
+run one check, use `bb link-lint`, `bb code-format`, `bb code-lint` or `bb test`.
+
+To correct the format, use `bb code-format fix`. To find outdated dependencies, use
+`bb outdated`. The [rule corpus](ramora/rule-corpus.md) document
 tells you how to add an example for a rule.
 
 GitHub Actions runs the same checks. See

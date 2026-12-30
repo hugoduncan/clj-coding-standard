@@ -3,7 +3,7 @@
   (:require
    [babashka.fs :as fs]
    [clj-standards.consumer-project :refer [lint shared-config-file
-                                            with-consumer-project]]
+                                           with-consumer-project]]
    [clojure.edn :as edn]
    [clojure.test :refer [deftest is testing]]))
 
