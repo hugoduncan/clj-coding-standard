@@ -19,7 +19,8 @@ Language-level Clojure coding standards for maintainable, readable code.
 ### Function Structure
 - **Doc strings** always come **before** the argument vector
 - **File size limit**: 800 lines maximum per file
-- **No lazy sequences** unless explicitly required
+- **No lazy sequences** unless explicitly required. Use a transducer, an `eduction` or
+  an eager function instead
 
 ```clojure
 (defn process-data

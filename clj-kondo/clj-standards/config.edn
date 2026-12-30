@@ -31,7 +31,7 @@
 
    clojure.core/lazy-seq
    {:level :warning
-    :message "Use a transducer or an eager function instead of a lazy sequence."}
+    :message "Use a transducer, an eduction or an eager function instead of a lazy sequence."}
 
    ;; Allow the transducer arities of these functions.
    clojure.core/map
