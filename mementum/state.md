@@ -39,6 +39,7 @@ A coding standard for Clojure and Babashka, with tools to help enforce it. See t
 
 - Tasks: the [board](../munera/board.md).
 - Documentation: the [index](../ramora/INDEX.md).
+- Proposals for future work: the [ideas](../ramora/ideas.md).
 - Requirements and decisions: the `cljstd` model, in the
   [requirements index](../systura/decisions/requirements-index.tsv) and the
   [decisions index](../systura/decisions/decisions-index.tsv).

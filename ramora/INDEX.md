@@ -16,6 +16,7 @@ Start here. Then read only the documents that apply to the current question.
 - [Continuous integration](continuous-integration.md): the GitHub Actions workflow, and
   how to run it locally.
 - [Rule corpus](rule-corpus.md): the examples that test the rules, and how to add one.
+- [Ideas](ideas.md): proposals for future checks and work, which are not commitments.
 
 ## Add a document
 
