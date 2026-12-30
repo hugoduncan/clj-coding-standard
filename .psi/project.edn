@@ -1,0 +1,69 @@
+{:version 1
+ :agent-session
+ {:project-nrepl
+  {:start-command ["clojure" "-M:test:nrepl"]}
+  :session-profiles
+  {:designing
+   {:model-provider "anthropic"
+    :model-id       "claude-opus-5-6"
+    :thinking-level :low}
+   :fixing-design
+   {:model-provider "anthropic"
+    :model-id       "claude-opus-5-6"
+    :thinking-level :low}
+   :planning
+   {:model-provider "anthropic"
+    :model-id       "claude-fable-5-2"
+    :thinking-level :low}
+   :fixing-plan
+   {:model-provider "anthropic"
+    :model-id       "claude-opus-5-6"
+    :thinking-level :low}
+   :implementing
+   {:model-provider "anthropic"
+    :model-id       "claude-sonnet-5-6"
+    :thinking-level :low}
+   :reviewing-implementation
+   {:model-provider "anthropic"
+    :model-id       "claude-opus-5-6"
+    :thinking-level :low}
+   :fixing-implementation
+   {:model-provider "anthropic"
+    :model-id       "claude-sonnet-5-6"
+    :thinking-level :low}
+   :sub-agent
+   {:model-provider "anthropic"
+    :model-id       "claude-opus-5-6"
+    :thinking-level :low}}
+  #_ {:designing
+      {:model-provider "openai"
+       :model-id       "gpt-6.3-astra"
+       :thinking-level :high}
+      :fixing-design
+      {:model-provider "openai"
+       :model-id       "gpt-6.3-astra"
+       :thinking-level :low}
+      :planning
+      {:model-provider "openai"
+       :model-id       "gpt-6.3-astra"
+       :thinking-level :high}
+      :fixing-plan
+      {:model-provider "openai"
+       :model-id       "gpt-6.3-astra"
+       :thinking-level :low}
+      :implementing
+      {:model-provider "openai"
+       :model-id       "gpt-6.2-sol"
+       :thinking-level :low}
+      :reviewing-implementation
+      {:model-provider "openai"
+       :model-id       "gpt-6.3-astra"
+       :thinking-level :high}
+      :fixing-implementation
+      {:model-provider "openai"
+       :model-id       "gpt-6.2-sol"
+       :thinking-level :low}
+      :sub-agent
+      {:model-provider "openai"
+       :model-id       "gpt-6.3-astra"
+       :thinking-level :low}}}}
