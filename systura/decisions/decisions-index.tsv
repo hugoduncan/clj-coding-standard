@@ -1,1 +1,2 @@
 D1	cljstd	Use Four Protocols for Project Knowledge	systura/decisions/cljstd/decisions/D1-use-four-protocols-for-project-knowledge.md
+D2	cljstd	Prefer clj-kondo for Enforcement	systura/decisions/cljstd/decisions/D2-prefer-clj-kondo-for-enforcement.md
