@@ -12,7 +12,7 @@ A coding standard for Clojure and Babashka, with tools to help enforce it. See t
 
 - The project is provisional and has no releases.
 - The [coding skill](../skills/clojure-coding-standards/SKILL.md) and the
-  [clj-kondo configuration](../clj-kondo/clj-standards.edn) exist.
+  [clj-kondo configuration](../clj-kondo/clj-standards/config.edn) exist.
 - Tests lint the examples in `corpus/` with the clj-kondo configuration. See the
   [rule corpus](../ramora/rule-corpus.md) document.
 - Custom checks are planned but do not exist. The

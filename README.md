@@ -13,7 +13,7 @@ a tool can find.
 
 - The [coding skill](skills/clojure-coding-standards/SKILL.md) tells a coding
   agent what to do. Developers can read it too.
-- The [clj-kondo configuration](clj-kondo/clj-standards.edn) checks the rules
+- The [clj-kondo configuration](clj-kondo/clj-standards/config.edn) checks the rules
   that the built-in linters can express.
 
 Design choices and exceptions still need a reviewer.
@@ -37,11 +37,11 @@ cp -R skills/clojure-coding-standards "$PROJECT/.claude/skills/"
 ```
 
 **Linter configuration:** install
-[clj-kondo](https://github.com/clj-kondo/clj-kondo), then copy the file:
+[clj-kondo](https://github.com/clj-kondo/clj-kondo), then copy the directory:
 
 ```bash
-mkdir -p "$PROJECT/.clj-kondo/clj-standards"
-cp clj-kondo/clj-standards.edn "$PROJECT/.clj-kondo/clj-standards/config.edn"
+mkdir -p "$PROJECT/.clj-kondo"
+cp -R clj-kondo/clj-standards "$PROJECT/.clj-kondo/"
 ```
 
 Add the path to `.clj-kondo/config.edn` in your project:

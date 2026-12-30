@@ -7,7 +7,7 @@ Start here. Then read only the documents that apply to the current question.
 - [Project overview](../README.md): purpose, status, installation and usage.
 - [Coding skill](../skills/clojure-coding-standards/SKILL.md): the rules of the
   coding standard.
-- [clj-kondo configuration](../clj-kondo/clj-standards.edn): the rules that the
+- [clj-kondo configuration](../clj-kondo/clj-standards/config.edn): the rules that the
   built-in linters check.
 - [Rule enforcement](rule-enforcement.md): the tool check for each rule, or the reason for
   no check.

@@ -3,7 +3,7 @@
 ## Goal
 
 Tests show that each rule in the
-[linter configuration](../../../clj-kondo/clj-standards.edn) reports what it must report,
+[linter configuration](../../../clj-kondo/clj-standards/config.edn) reports what it must report,
 and does not report permitted code.
 
 ## Context

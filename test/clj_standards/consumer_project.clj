@@ -8,9 +8,13 @@
    [babashka.process :as process]
    [clojure.edn :as edn]))
 
+(def ^:private shared-config-dir
+  "Path of the directory with the shared clj-kondo configuration and its hooks."
+  "clj-kondo/clj-standards")
+
 (def shared-config-file
   "Path of the shared clj-kondo configuration."
-  "clj-kondo/clj-standards.edn")
+  (str shared-config-dir "/config.edn"))
 
 (def ^:private installed-config
   "Local configuration that installs the shared configuration."
@@ -21,10 +25,9 @@
 
    Merge `local-config` into the project's own configuration."
   [project-dir local-config]
-  (let [config-dir (fs/path project-dir ".clj-kondo")
-        shared-dir (fs/path config-dir "clj-standards")]
-    (fs/create-dirs shared-dir)
-    (fs/copy shared-config-file (fs/path shared-dir "config.edn"))
+  (let [config-dir (fs/path project-dir ".clj-kondo")]
+    (fs/create-dirs config-dir)
+    (fs/copy-tree shared-config-dir (fs/path config-dir "clj-standards"))
     (spit (fs/file config-dir "config.edn")
           (pr-str (merge installed-config local-config)))))
 
