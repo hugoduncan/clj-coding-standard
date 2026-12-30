@@ -1,8 +1,8 @@
 # Rule corpus
 
 The `corpus/` directory contains examples of code that obeys or breaks the rules of the
-standard. The tests lint each example and compare all findings with the expected
-findings. [D4](../systura/decisions/cljstd/decisions/D4-test-rules-with-a-corpus-of-examples.md)
+standard. The tests lint each example with clj-kondo and the source checker, and compare
+all findings with the expected findings. [D4](../systura/decisions/cljstd/decisions/D4-test-rules-with-a-corpus-of-examples.md)
 gives the reasons for this design.
 
 ## Run the tests
@@ -55,13 +55,15 @@ findings must have an empty vector:
 5. Add the rule to the configuration and run `bb test`. If the rule needs a hook, put the
    hook in `clj-kondo/clj-standards/clj_standards/hooks/`, and give its linter the
    name `:clj-standards/<directory name>`. A test uses this name to check the opt-out.
+   If the rule is about comments or layout, add it to `clj-standards.source-lint` instead.
 
-A test fails if a rule in the configuration has no failing example.
+A test fails if a rule in the configuration or the source checker has no failing example.
 
 ## Test set-up
 
 The namespace `clj-standards.consumer-project` copies an example to a temporary project
 and installs the configuration as [the README](../README.md) describes. Use
 `with-consumer-project` and `lint` in new tests. `lint` runs clj-kondo two times, because
-clj-kondo uses the syntax that macros declare only from the second run. The option `:local-config` gives the
+clj-kondo uses the syntax that macros declare only from the second run. It adds the
+findings of the source checker. The option `:local-config` gives the
 temporary project its own configuration.

@@ -1,9 +1,9 @@
 ;; clj-kondo also reports the docstring of `deftest`, but not of `deftest-`.
 {"test/test_docstring/failing_test.clj"
- [{:type :unused-value :level :warning :row 7 :col 3
+ [{:type :unused-value :level :warning :row 8 :col 3
    :message "Unused value: \"The next number is one more than the argument.\""}
-  {:type :clj-standards/test-docstring :level :error :row 7 :col 3
+  {:type :clj-standards/test-docstring :level :error :row 8 :col 3
    :message "Use an intention comment instead of a docstring."}
-  {:type :clj-standards/test-docstring :level :error :row 12 :col 3
+  {:type :clj-standards/test-docstring :level :error :row 14 :col 3
    :message "Use an intention comment instead of a docstring."}]
  "test/test_docstring/passing_test.clj" []}

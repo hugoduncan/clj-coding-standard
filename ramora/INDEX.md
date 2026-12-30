@@ -9,6 +9,8 @@ Start here. Then read only the documents that apply to the current question.
   coding standard.
 - [clj-kondo configuration](../clj-kondo/clj-standards/config.edn): the rules that
   clj-kondo checks, with built-in linters and hooks.
+- [Source checker](../src/clj_standards/source_lint.clj): the rules that clj-kondo cannot
+  check. The [README](../README.md) tells you how to install and use it.
 - [Rule enforcement](rule-enforcement.md): the tool check for each rule, or the reason for
   no check.
 - [Continuous integration](continuous-integration.md): the GitHub Actions workflow, and

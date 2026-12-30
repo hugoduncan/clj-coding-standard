@@ -1,0 +1,7 @@
+{:paths ["src"]
+ ;; Babashka contains these libraries. Only a development REPL needs them.
+ :aliases
+ {:dev {:extra-paths ["test"]
+        :extra-deps  {babashka/fs             {:mvn/version "0.5.35"}
+                      babashka/process        {:mvn/version "0.6.27"}
+                      rewrite-clj/rewrite-clj {:mvn/version "1.3.59"}}}}}

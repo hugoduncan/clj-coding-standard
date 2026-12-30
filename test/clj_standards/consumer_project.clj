@@ -1,11 +1,12 @@
 (ns clj-standards.consumer-project
-  "Lint example projects that install the shared clj-kondo configuration.
+  "Lint example projects that install the standard.
 
    The set-up follows the installation instructions in README.md, so that the
-   tests use the configuration in the same way as a consumer project."
+   tests use the tools of the standard in the same way as a consumer project."
   (:require
    [babashka.fs :as fs]
    [babashka.process :as process]
+   [clj-standards.source-lint :as source-lint]
    [clojure.edn :as edn]))
 
 (def ^:private shared-config-dir
@@ -93,6 +94,8 @@
    Run clj-kondo two times and use the second result. The first run stores the
    syntax that macros declare, and the second run uses it.
 
+   Add the findings of the source checker, with its default configuration.
+
    Return a map from the relative path of each file to a vector of its findings,
    in order of location. A file without findings has an empty vector."
   [project-dir]
@@ -104,7 +107,8 @@
         paths    (into bb-files dirs)
         no-finds (into {} (map #(vector % [])) files)]
     (run-clj-kondo project-dir paths)
-    (->> (run-clj-kondo project-dir paths)
+    (->> (source-lint/findings {:dir project-dir :paths dirs})
+         (into (run-clj-kondo project-dir paths))
          (sort-by (juxt :filename :row :col :type))
          (reduce (fn [by-file finding]
                    (update by-file (:filename finding) (fnil conj [])

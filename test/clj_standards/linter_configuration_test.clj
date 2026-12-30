@@ -1,9 +1,10 @@
 (ns clj-standards.linter-configuration-test
-  "Tests of the shared clj-kondo configuration on the example corpus."
+  "Tests of the shared checks on the example corpus."
   (:require
    [babashka.fs :as fs]
    [clj-standards.consumer-project :refer [lint shared-config-file
                                            with-consumer-project]]
+   [clj-standards.source-lint :as source-lint]
    [clojure.edn :as edn]
    [clojure.test :refer [deftest is testing]]))
 
@@ -69,7 +70,7 @@
 (deftest each-example-reports-exactly-the-expected-findings
   ;; A consumer must see each violation at its location, and must not see
   ;; findings for permitted code.
-  (testing "the shared configuration"
+  (testing "the standard"
     (doseq [example-dir (example-dirs)]
       (testing (str "reports the expected findings for " example-dir)
         (with-consumer-project [project-dir {:example-dir example-dir}]
@@ -82,7 +83,9 @@
     (let [findings (into []
                          (comp (map expected-findings) (mapcat vals) cat)
                          (example-dirs))
-          rules    (configured-rules (edn/read-string (slurp shared-config-file)))]
+          rules    (into (configured-rules
+                          (edn/read-string (slurp shared-config-file)))
+                         (linter-rules source-lint/default-linters))]
       (testing "has rules to demonstrate"
         (is (seq rules)))
       (doseq [rule rules]

@@ -15,6 +15,8 @@ a tool can find.
   agent what to do. Developers can read it too.
 - The [clj-kondo configuration](clj-kondo/clj-standards/config.edn) checks the rules
   that the built-in linters can express. Hooks in the same directory check other rules.
+- The [source checker](src/clj_standards/source_lint.clj), `source-lint`, checks the rules
+  about comments, which clj-kondo cannot see.
 
 Design choices and exceptions still need a reviewer.
 
@@ -22,7 +24,8 @@ Design choices and exceptions still need a reviewer.
 
 Provisional. The rules, file locations and configuration can change without
 notice. There are no releases. Custom checks exist for var aliases, namespace
-docstrings, and the names, docstrings and descriptions of tests. More are planned.
+docstrings, and the names, docstrings, descriptions and intention comments of tests. More
+are planned.
 
 ## Installation
 
@@ -51,6 +54,23 @@ Add the path to `.clj-kondo/config.edn` in your project:
 {:config-paths ["clj-standards"]}
 ```
 
+**Source checker:** install [Babashka](https://babashka.org), Java and clj-kondo. Then add
+the library and the task to `bb.edn` in your project:
+
+```clojure
+{:deps {io.github.hugoduncan/clj-coding-standard
+        {:git/url "git@github.com:hugoduncan/clj-coding-standard.git"
+         :git/sha "SHA"}}
+ :tasks
+ {source-lint
+  {:doc      "Check the comments in Clojure code"
+   :requires ([clj-standards.source-lint :as source-lint])
+   :task     (source-lint/run)}}}
+```
+
+Replace `SHA` with the full commit SHA of the version that you want. To find the latest,
+run `git rev-parse origin/master` in your clone.
+
 ## Usage
 
 Ask your agent to write or review Clojure code. The skill applies to both.
@@ -68,6 +88,17 @@ after its directory:
 ```bash
 clj-kondo --lint $(git ls-files '*.bb') src test
 ```
+
+Run the source checker. It examines `src` and `test`, including `.bb` files, or the paths
+that you give:
+
+```bash
+bb source-lint
+bb source-lint test/my_project/core_test.clj
+```
+
+It reports each test that does not have a comment between its name and its first form. To
+examine other paths by default, use the option `:default-paths` of `source-lint/run`.
 
 The skill tells authors to declare the syntax of macros for clj-kondo. The
 `:clj-kondo/macroexpand-hook` declaration needs clj-kondo 2026.05.25 or later. Older
@@ -97,7 +128,14 @@ sleeps, mocks and source inspection in tests are in the group `clj-standards-tes
   {:linters {:discouraged-var {clojure.core/with-redefs {:level :off}}}}}}
 ```
 
-To permit one form, put an ignore comment before it and give the reason. For example, a
+To turn off a rule of the source checker, use the options of the task in `bb.edn`:
+
+```clojure
+(source-lint/run
+ {:linters {:clj-standards/missing-intention-comment {:level :off}}})
+```
+
+To permit one form in clj-kondo, put an ignore comment before it and give the reason. For example, a
 var alias is necessary to keep a function before other code replaces it:
 
 ```clojure
@@ -111,8 +149,9 @@ var alias is necessary to keep a function before other code replaces it:
 ## Development
 
 Install the commit hooks with `bb install-hooks`. They check the links in documents, check
-the format of our own code, lint it with the shared configuration, and run the tests. To
-run one check, use `bb link-lint`, `bb code-format`, `bb code-lint` or `bb test`.
+the format of our own code, lint it with the shared configuration and the source checker,
+and run the tests. To run one check, use `bb link-lint`, `bb code-format`, `bb code-lint`,
+`bb source-lint` or `bb test`.
 
 To correct the format, use `bb code-format fix`. To find outdated dependencies, use
 `bb outdated`. The [rule corpus](ramora/rule-corpus.md) document

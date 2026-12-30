@@ -13,12 +13,15 @@ A coding standard for Clojure and Babashka, with tools to help enforce it. See t
 - The project is provisional and has no releases.
 - The [coding skill](../skills/clojure-coding-standards/SKILL.md) and the
   [clj-kondo configuration](../clj-kondo/clj-standards/config.edn) exist.
-- Tests lint the examples in `corpus/` with the clj-kondo configuration. See the
+- The [source checker](../src/clj_standards/source_lint.clj), `source-lint`, checks the
+  rules about comments that clj-kondo cannot see. It is a Babashka library with one check,
+  for intention comments. Section headings are the next candidate.
+- Tests lint the examples in `corpus/` with both tools. See the
   [rule corpus](../ramora/rule-corpus.md) document.
 - Custom checks exist for namespace docstrings, var aliases, and the names, docstrings and
   descriptions of tests, as clj-kondo hooks. One hook does the three checks of `deftest`.
   The [rule enforcement](../ramora/rule-enforcement.md) inventory shows the check for each
-  rule, and the rules that have none. The owner has not selected the next check.
+  rule, and the rules that have none.
 - The tests also examine `.bb` files. clj-kondo needs the paths of these files before the
   directories, or it skips them without a message.
 - The GitHub repository is `hugoduncan/clj-coding-standard`. It is private.
@@ -50,9 +53,11 @@ bb pre-commit      # run the commit hooks on all tracked files
 bb act push -l     # list the CI jobs
 bb link-lint       # check the links in documents
 bb code-lint       # lint our own code with the shared configuration
+bb source-lint     # check the comments in our own code
+bb cljdev check    # reload changes and run the related tests in a REPL
 bb code-format fix # correct the format of our own code
 bb outdated        # report outdated dependencies
-bb test            # test the clj-kondo configuration on the corpus
+bb test            # test both tools on the corpus
 ```
 
 After you change a Systura definition, repair the indexes and validate the model:

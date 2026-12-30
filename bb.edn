@@ -1,4 +1,4 @@
-{:paths ["test"]
+{:paths ["src" "test"]
  :deps {io.github.hugoduncan/bb-task-lib
         {:git/sha "bf60067b311fcd063026572850af7b1c08b07442"}}
  :tasks
@@ -16,12 +16,13 @@
   {:doc      "Check or correct the format of our own code: bb code-format [check|fix]"
    :requires ([hugoduncan.bb-task-lib.cljfmt :as cljfmt])
    :task     (cljfmt/run {:default-paths ["bb.edn" ".clj-kondo/config.edn"
-                                          "clj-kondo" "corpus" "test"]})}
+                                          "clj-kondo" "corpus" "deps.edn" "src"
+                                          "test"]})}
 
   code-lint
   {:doc      "Lint our own code with clj-kondo and the shared configuration"
    :requires ([hugoduncan.bb-task-lib.clj-kondo :as clj-kondo])
-   :task     (clj-kondo/run {:default-paths ["clj-kondo" "test" "bb.edn"]})}
+   :task     (clj-kondo/run {:default-paths ["clj-kondo" "src" "test" "bb.edn"]})}
 
   install-hooks
   {:doc  "Install the git commit hooks"
@@ -41,11 +42,18 @@
   {:doc  "Run the commit hooks on all tracked files"
    :task (shell "pre-commit" "run" "--all-files")}
 
+  source-lint
+  {:doc      "Check the comments in our own code with the source checker"
+   :requires ([clj-standards.source-lint :as source-lint])
+   :task     (source-lint/run)}
+
   test
   {:doc      "Run the tests (clj-kondo must be on the PATH)"
    :requires ([clojure.test :as t])
-   :task     (do (require 'clj-standards.linter-configuration-test)
+   :task     (do (require 'clj-standards.linter-configuration-test
+                          'clj-standards.source-lint-test)
                  (let [{:keys [fail error]}
-                       (t/run-tests 'clj-standards.linter-configuration-test)]
+                       (t/run-tests 'clj-standards.linter-configuration-test
+                                    'clj-standards.source-lint-test)]
                    (when (pos? (+ fail error))
                      (System/exit 1))))}}}

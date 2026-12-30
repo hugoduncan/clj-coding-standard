@@ -8,7 +8,7 @@ change a rule or a check.
 
 | Status | Meaning |
 | --- | --- |
-| Checked | The shared configuration finds the usual violations. |
+| Checked | The shared configuration or `source-lint` finds the usual violations. |
 | Partial | The shared configuration or a clj-kondo default finds some violations. |
 | None | No check exists, but a tool can do one. |
 | Review | A tool cannot decide. A reviewer must judge the meaning or the intent. |
@@ -21,7 +21,8 @@ Use the first tool that has the necessary information:
 2. **Hook:** a clj-kondo hook, for a rule about one form. It resolves symbols, but it
    cannot see comments or read files.
 3. **Analysis:** clj-kondo analysis data, for a rule about relations between forms.
-4. **Source:** rewrite-clj or plain text, for a rule about comments, layout or length.
+4. **Source:** the source checker, `source-lint`, for a rule about comments or layout. It
+   reads the source with rewrite-clj, at the locations that the analysis data gives.
 
 A var can have only one hook. If a project has its own hook for the same var, that hook
 replaces the shared hook without a warning.
@@ -31,7 +32,7 @@ replaces the shared hook without a warning.
 | Rule | Status | Check, or reason |
 | --- | --- | --- |
 | Docstring before the arguments | Checked | `:misplaced-docstring` |
-| 800 lines or fewer in a file | None | Source: count the lines |
+| 800 lines or fewer in a file | None | Use `file-lengths --fail-above 800` of `bb-task-lib` |
 | No lazy sequences | Partial | `:discouraged-var` finds `lazy-seq` and 17 functions. Configuration can add others, such as `for` and `concat` |
 
 ## Language constructs
@@ -70,7 +71,7 @@ replaces the shared hook without a warning.
 | Rule | Status | Check, or reason |
 | --- | --- | --- |
 | No docstring in `deftest` | Checked | `:clj-standards/test-docstring`, a hook on `deftest` |
-| Start with an intention comment | None | Source: find the comment. Review the content |
+| Start with an intention comment | Checked | `:clj-standards/missing-intention-comment`, in `source-lint`. Review the content |
 | BDD-style forms | Partial | `:clj-standards/missing-testing`, a hook on `deftest`, requires `testing` with a description. Review the wording |
 | Fixtures in `test-resources` | Review | A path can be calculated |
 | Informative assertions | Partial | `:missing-test-assertion` and `:is-message-not-string`. A hook can find compound assertions |
