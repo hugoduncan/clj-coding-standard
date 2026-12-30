@@ -16,5 +16,6 @@
   error cases made the tests fail.
 - `bb cljdev check` needs `deps.edn`, which did not exist before. The `:dev` alias gives its
   REPL the libraries that Babashka contains.
-- `bb pre-commit` passed in a new clone. The CI job did not run with act, because no
+- `bb pre-commit` failed in a new clone, because a task file had a link to `VISION.md`, which
+  Git ignores. It passed after the removal of the link. The CI job did not run with act, because no
   container runtime was available, and did not run on GitHub yet.

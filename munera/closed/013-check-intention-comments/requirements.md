@@ -9,8 +9,7 @@ test that does not start with an intention comment.
 
 The skill asks for an intention comment at the start of each test. clj-kondo discards
 comments, so neither its linters nor its hooks can check this rule. The project owner asked
-for a checker that is independent of clj-kondo. [VISION.md](../../../VISION.md) gives it the
-name `source-lint`.
+for a checker that is independent of clj-kondo. Its name is `source-lint`.
 
 This task is the first slice of that checker. The rule for the length of a file is not the
 first, because `file-lengths` in `bb-task-lib` can already check it.
