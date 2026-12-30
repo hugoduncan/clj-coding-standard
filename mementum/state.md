@@ -15,13 +15,16 @@ A coding standard for Clojure and Babashka, with tools to help enforce it. See t
   [clj-kondo configuration](../clj-kondo/clj-standards.edn) exist.
 - Custom checks are planned but do not exist. There is no Clojure source code and
   there are no tests.
+- The coding skill does not satisfy requirement R1 at this time. It contains design
+  and architecture rules, for example the rules to break dependency cycles.
 - There are no tasks.
 
 ## Where to look
 
 - Tasks: the [board](../munera/board.md).
 - Documentation: the [index](../ramora/INDEX.md).
-- Decisions: the `cljstd` model, in the
+- Requirements and decisions: the `cljstd` model, in the
+  [requirements index](../systura/decisions/requirements-index.tsv) and the
   [decisions index](../systura/decisions/decisions-index.tsv).
 - Lessons: `mementum/memories/` and `mementum/knowledge/`. Both are empty.
 
