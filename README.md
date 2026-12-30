@@ -1,6 +1,7 @@
 # Clojure coding standard
 
 A coding standard for Clojure and Babashka, with tools to help enforce it.
+It covers language-level rules, not design or architecture.
 
 ## Problem
 

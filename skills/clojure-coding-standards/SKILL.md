@@ -1,18 +1,18 @@
 ---
 name: clojure-coding-standards
-description: Comprehensive Clojure coding standards including function formatting, testing patterns, REPL workflows, dependency management, and code organization. Use whenever writing Clojure or babashka code, or tests, reviewing Clojure or babashka projects, or setting up Clojure or babashka development workflows.
-lambda: "λlang∈{clj bb}. {fmt test repl deps org} → standards"
+description: Language-level coding standards for Clojure and babashka, including function formatting, language constructs, names, tests, comments and docstrings. Use whenever writing or reviewing Clojure or babashka code or tests.
+lambda: "λlang∈{clj bb}. {fmt constructs names test docs} → standards"
 license: MIT
 metadata:
   version: "1.0.0"
-  tags: ["babashka", "clojure", "coding-standards", "testing", "repl"]
+  tags: ["babashka", "clojure", "coding-standards", "testing"]
   language: "clojure+babashka"
 allowed-tools: bash read clojure_edit clojure_edit_replace_sexpr clojure_lsp
 ---
 
 # Clojure Coding Standards
 
-Comprehensive Clojure coding standards for maintainable, readable code.
+Language-level Clojure coding standards for maintainable, readable code.
 
 ## Core Formatting Rules
 
@@ -32,7 +32,7 @@ Comprehensive Clojure coding standards for maintainable, readable code.
       add-metadata))
 ```
 
-### Architecture
+### Language Constructs
 
 λf. ∀f(CljFn(f)→∀x(UsesArg(f,x)→(DeclaredParam(f,x)∧¬ImplicitDynVarInput(f,x))))
 
@@ -40,39 +40,17 @@ Comprehensive Clojure coding standards for maintainable, readable code.
 
 Use vars directly from their defining namespace; do not def a local alias.
 
-- Prefer pure functions. Isolate mutable state.
+- Prefer pure functions.
 
 - Prefer protocols to multimethods.
 
-λ break_cycle(A,B).
-  [A → B] ∧ [B → A]
-  → ∃C.
-      shared(C,A,B)
-      ∧ extract(C, defs_needed_by(A) ∩ defs_needed_by(B))
-      ∧ rewrite(A, [A → C] ∧ ¬[A → B])
-      ∧ rewrite(B, [B → C] ∧ ¬[B → A])
-      ∧ ¬[C → A] ∧ ¬[C → B]
+- Do not use exceptions for normal control flow.
 
-λ shared(C,A,B).
-  owns(C,{common_types ∨ protocols ∨ pure_helpers ∨ data_shapes})
-  ∧ ¬owns(C,{feature_flow ∨ side_effects ∨ entrypoints})
-
-
-λcondition.
-  exceptional(condition) → try/catch
-  | expected(condition) → normal_control_flow
+- Do not use dynamic resolution, such as `requiring-resolve`, in place of an
+  explicit dependency.
 
 λscope. ∀n1 ∈ local_names(scope). ∀n2 ∈ local_names(scope). n1 ≠ n2
 ∧ ∀s1 ∈ scopes. ∀s2 ∈ scopes. ∀n1 ∈ local_names(s1). ∀n2 ∈ local_names(s2). same_symbol(n1,n2) → unambiguous_across({s1 s2}, n1)
-
-λ fix_arch_cycle(clojure_system).
-  detect(cycle)
-  → diagnose(shared_knowledge ∨ misplaced_responsibility ∨ unclear_boundaries)
-  → relocate(ownership, rightful_place)
-  → introduce(interface(one_way))
-  → enforce(acyclic_dependency_graph)
-  ∧ reject(dynamic_resolution_as_workaround)
-  ∧ prefer(remove(root_cause), hide(symptom))
 
 λpipeline. sequence ∘ composed_by(transducers)
 
@@ -80,31 +58,18 @@ use educe to build streaming pipelines
 
 Keep names unique - do not overload names, especially clojure.core names.
 
-### Dependencies
-
-Find available versions:
-```bash
-clojure -T:deps find-versions :lib io.github.user/repo
-```
-
-For git-based dependencies:
-```bash
-clojure -T:deps git-resolve-tags :lib io.github.user/repo
-```
-
 ## Testing Standards
 
 ### Test Organization
-- **Fast tests by default** - slow tests in separate profile
 - **No docstrings** in `deftest` forms
 - **Start each test** with intention comment
 - **BDD-style testing forms** that read like specifications
 
 ### Test Structure Template
 ```clojure
-(deftest add-research-messages-test
+(deftest add-research-messages-appends-and-sets-updated-at
   ;; Tests the add-research-messages function for proper message handling
-  ;; and metadata updates according to the research workflow contract
+  ;; and metadata updates
   (testing "add-research-messages"
     (testing "appends new research messages"
       (is (= expected-messages
@@ -117,7 +82,6 @@ clojure -T:deps git-resolve-tags :lib io.github.user/repo
 - **Filesystem fixtures**: Use test-resources in test-specific sub-directories
 - **Informative assertions**: Write assertions that provide debugging info when they fail
 - **No use-fixtures**: Prefer `(with-xxx [args] ...)` macros for setup/teardown
-- **Zero tolerance**: Fix failing/flaky tests immediately
 - **Isolation**: Each test should be independent
 - **Deterministic**: tests should be deterministic and repeatable. no sleeps.
 - **Non-intrusive**: there should not be test specific code in production code
@@ -127,17 +91,15 @@ Prefer testing-without-mocks.
 
 ## Test Naming
 
-Name tests by the required behaviour they verify.
+Name tests by the behaviour they verify.
 
 Use the form:
 
 `<subject>[-<condition>]-<expected-property>`
 
-- Use terminology from the project requirements and domain model.
-- Preserve the meaning of the requirement.
 - Include conditions when they distinguish the behaviour being verified.
 - Express the expected observable behaviour, property or invariant.
-- Avoid implementation details unless they are part of the requirement.
+- Avoid implementation details.
 - Avoid generic suffixes such as `-test` and `-works`.
 - Record requirement identifiers in test metadata, not in test names.
 
@@ -149,53 +111,6 @@ Examples:
 
 A test name should allow the verification intent to be understood without reading the test implementation.
 
-## REPL Workflow
-
-### Discovery & Connection
-```bash
-# Discover running nREPL servers
-clj-nrepl-eval --discover-ports
-
-# Start nREPL server
-clojure -M:nrepl:dev
-
-# Evaluate code
-clj-nrepl-eval -p <PORT> "(+ 1 2 3)"
-```
-
-### REPL Management
-```clojure
-;; Sync dependencies after deps.edn changes
-(do (require 'clojure.repl.deps)
-    (clojure.repl.deps/sync-deps))
-
-;; Remove var binding completely
-(ns-unmap *ns* 'my-var)
-
-;; Reload namespace
-(require 'my.ns :reload)
-```
-
-### Linting
-```bash
-clj-kondo --lint src
-```
-
-## Code Formatting
-
-### Parenthesis Repair
-**NEVER manually fix parenthesis errors.**
-
-Use the tool:
-```bash
-clj-paren-repair path/to/file1.clj path/to/file2.clj
-```
-
-The tool automatically:
-- Fixes delimiters
-- Formats code with cljfmt
-- Reports any issues
-
 ## Comments & Documentation
 
 Write docstrings, comments and test descriptions succinctly. Use Simplified Technical English.
@@ -204,10 +119,9 @@ Write docstrings, comments and test descriptions succinctly. Use Simplified Tech
 - **Section separators**: Use `;;;` prefix (no decorative lines)
 - **Function docs**: Public functions get docstrings. Document current state only.
 - **Inline comments**: Focus on WHY, not WHAT
-- **namespace doc** list maintained architectural decisions shaping the namespace;  responsibility, boundaries, dependency rules, and invariants
+- **Namespace docs**: Each namespace gets a docstring
 
 ### Required Comments
-- **Business logic**: Domain rules and requirements
 - **Non-obvious algorithms**: Complex implementations
 - **Edge cases**: Assumptions and limitations
 - **TODOs/FIXMEs**: Known issues
@@ -229,50 +143,7 @@ Write docstrings, comments and test descriptions succinctly. Use Simplified Tech
   )
 ```
 
-## Error Reporting
-
-For command-line error reports on stderr:
-```bash
-clojure -M:stderr-report
-```
-
-## Project Organization
-
-### File Structure
-- Keep related functions together
-- Separate pure functions from side effects
-- Group by domain, not by technical layer
-
-### Namespace Guidelines
+## Namespace Names
 - Clear, descriptive namespace names
 - Avoid deeply nested namespaces
 - Use consistent prefixes for project namespaces
-
-## Quick Reference Commands
-
-```bash
-# Lint codebase
-clj-kondo --lint src
-
-# Fix formatting issues
-clj-paren-repair src/**/*.clj
-
-# Start development REPL
-clojure -M:nrepl:dev
-
-# Run fast tests
-clojure -M:test
-
-# Run all tests (including slow ones)
-clojure -M:test:integration
-```
-
-## Integration with Editors
-
-### Preferred Tools
-- Leverage `clojure_lsp` for diagnostics and refactoring
-
-### REPL Integration
-- Keep REPL connection active during development
-- Evaluate forms as you write them
-- Use REPL for exploratory programming
