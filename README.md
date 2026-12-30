@@ -21,8 +21,8 @@ Design choices and exceptions still need a reviewer.
 ## Status
 
 Provisional. The rules, file locations and configuration can change without
-notice. There are no releases. One custom check exists, for generic test names, and
-more are planned.
+notice. There are no releases. Custom checks exist for namespace docstrings and
+generic test names, and more are planned.
 
 ## Installation
 
@@ -61,6 +61,13 @@ Run the linter on your source and test paths:
 clj-kondo --lint src test
 ```
 
+clj-kondo does not examine `.bb` files in directories. If your project has them, give
+their paths:
+
+```bash
+clj-kondo --lint src test $(git ls-files '*.bb')
+```
+
 The skill tells authors to declare the syntax of macros for clj-kondo. The
 `:clj-kondo/macroexpand-hook` declaration needs clj-kondo 2026.05.25 or later. Older
 versions ignore it without a warning.
@@ -73,7 +80,8 @@ All the rules are on by default. A warning or an error gives a non-zero exit cod
 either can stop a commit or a CI job.
 
 clj-kondo permits only one hook for each var. If your project has its own hook for
-`clojure.test/deftest`, it replaces the hook of the standard without a warning.
+`clojure.core/ns` or `clojure.test/deftest`, it replaces the hook of the standard without
+a warning.
 
 To turn off a rule, override it in your project's `.clj-kondo/config.edn`. The rules about
 sleeps, mocks and source inspection in tests are in the group `clj-standards-tests`:

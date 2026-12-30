@@ -50,6 +50,15 @@
         (mapcat (comp linter-rules :linters))
         (vals (:config-in-ns config))))
 
+(defn- custom-linters
+  "Return the linters in `config` that come from the hooks of the standard.
+
+   The corpus example for a custom linter has the same name as the linter."
+  [config]
+  (into []
+        (filter #(= "clj-standards" (namespace %)))
+        (keys (:linters config))))
+
 (defn- demonstrates?
   "Return true if `finding` has all the properties of `rule`."
   [finding rule]
@@ -80,20 +89,25 @@
         (testing (str "has a failing example for " rule)
           (is (some #(demonstrates? % rule) findings)))))))
 
-(deftest local-configuration-turns-off-a-custom-check
+(deftest local-configuration-turns-off-each-custom-check
   ;; D6 lets a project turn off each check independently. A custom check comes
   ;; from a hook, so it must obey the configuration as a built-in linter does.
-  (testing "a custom check that a project turns off"
-    (let [linter   :clj-standards/generic-test-name
-          findings (fn [local-config]
-                     (with-consumer-project
-                       [project-dir {:example-dir  "corpus/generic-test-name"
-                                     :local-config local-config}]
-                       (into #{} (comp cat (map :type)) (vals (lint project-dir)))))]
-      (testing "reports findings before the change"
-        (is (= #{linter} (findings {}))))
-      (testing "reports no findings after the change"
-        (is (= #{} (findings {:linters {linter {:level :off}}})))))))
+  (let [linters  (custom-linters (edn/read-string (slurp shared-config-file)))
+        findings (fn [linter local-config]
+                   (with-consumer-project
+                     [project-dir {:example-dir  (str "corpus/" (name linter))
+                                   :local-config local-config}]
+                     (into #{}
+                           (comp cat (map :type))
+                           (vals (lint project-dir)))))]
+    (testing "the shared configuration has custom checks"
+      (is (seq linters)))
+    (doseq [linter linters]
+      (testing (str linter " reports findings by default")
+        (is (= #{linter} (findings linter {}))))
+      (testing (str linter " reports no findings when a project turns it off")
+        (is (= #{}
+               (findings linter {:linters {linter {:level :off}}})))))))
 
 (deftest local-configuration-overrides-only-the-specified-rule
   ;; README.md tells consumers that they can change one rule in their own

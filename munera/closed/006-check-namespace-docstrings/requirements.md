@@ -8,7 +8,7 @@ docstring.
 ## Context
 
 The skill says that each namespace gets a docstring, and `:missing-docstring` checks only
-vars. In [task 004](../../closed/004-inventory-rule-enforcement/implementation.md), 454 of
+vars. In [task 004](../004-inventory-rule-enforcement/implementation.md), 454 of
 1,121 files had no namespace docstring. The project owner selected this rule as the second
 custom check.
 

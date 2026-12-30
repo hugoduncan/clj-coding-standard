@@ -15,12 +15,11 @@ A coding standard for Clojure and Babashka, with tools to help enforce it. See t
   [clj-kondo configuration](../clj-kondo/clj-standards/config.edn) exist.
 - Tests lint the examples in `corpus/` with the clj-kondo configuration. See the
   [rule corpus](../ramora/rule-corpus.md) document.
-- One custom check exists: a clj-kondo hook for generic test names. The
-  [rule enforcement](../ramora/rule-enforcement.md) inventory shows the check for each
-  rule, and the rules that have none.
-- The next candidate is a check for namespace docstrings, from
-  [task 004](../munera/closed/004-inventory-rule-enforcement/implementation.md). The owner
-  has not selected it.
+- Custom checks exist for generic test names and namespace docstrings, as clj-kondo hooks.
+  The [rule enforcement](../ramora/rule-enforcement.md) inventory shows the check for each
+  rule, and the rules that have none. The owner has not selected the next check.
+- clj-kondo does not examine `.bb` files in directories, so the tests cannot use a `.bb`
+  example until `lint` in the test set-up gives their paths.
 - The GitHub repository is `hugoduncan/clj-coding-standard`. It is private.
 - The [CI workflow](../ramora/continuous-integration.md) runs `bb pre-commit`. It passes
   on GitHub and locally with act.

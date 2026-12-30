@@ -13,6 +13,7 @@
 
   :missing-test-assertion {:level :error}
   :is-message-not-string {:level :error}
+  :clj-standards/missing-namespace-docstring {:level :warning}
   :clj-standards/generic-test-name {:level :error}
 
   :discouraged-var
@@ -60,7 +61,8 @@
 
  :hooks
  {:analyze-call
-  {clojure.test/deftest clj-standards.hooks.test-name/check-deftest
+  {clojure.core/ns clj-standards.hooks.namespace-docstring/check-ns
+   clojure.test/deftest clj-standards.hooks.test-name/check-deftest
    clojure.test/deftest- clj-standards.hooks.test-name/check-deftest}}
 
  :ns-groups

@@ -49,8 +49,8 @@ findings must have an empty vector:
 3. Obey all the other rules of the standard in the examples.
 4. Write the expected findings before you run the tests.
 5. Add the rule to the configuration and run `bb test`. If the rule needs a hook, put the
-   hook in `clj-kondo/clj-standards/clj_standards/hooks/`, and give its linter a name in
-   the `clj-standards` namespace.
+   hook in `clj-kondo/clj-standards/clj_standards/hooks/`, and give its linter the
+   name `:clj-standards/<directory name>`. A test uses this name to check the opt-out.
 
 A test fails if a rule in the configuration has no failing example.
 

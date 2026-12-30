@@ -96,7 +96,7 @@ replaces the shared hook without a warning.
 | Simplified Technical English | None | Source: extract the text for a prose linter such as Vale |
 | `;;;` for sections, without decoration | None | Source: examine the comment lines |
 | Docstring for each public function | Checked | `:missing-docstring` |
-| Docstring for each namespace | None | Hook on `ns` |
+| Docstring for each namespace | Checked | `:clj-standards/missing-namespace-docstring`, a hook on `ns` |
 | Docstring format | Partial | Three `:docstring-*` linters. Review the content |
 | Comments give the reason, and only when necessary | Review | Needs the meaning |
 

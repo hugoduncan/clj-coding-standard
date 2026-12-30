@@ -1,0 +1,12 @@
+{"src/missing_namespace_docstring/failing.clj"
+ [{:type :clj-standards/missing-namespace-docstring :level :warning :row 1 :col 5
+   :message "Add a docstring to the namespace."}]
+ "src/missing_namespace_docstring/failing_metadata.clj"
+ [{:type :clj-standards/missing-namespace-docstring :level :warning :row 1 :col 14
+   :message "Add a docstring to the namespace."}]
+ "src/missing_namespace_docstring/passing.clj" []
+ "src/missing_namespace_docstring/passing_attribute_map.clj" []
+ "src/missing_namespace_docstring/passing_metadata.clj" []
+ "test/missing_namespace_docstring/failing_test.clj"
+ [{:type :clj-standards/missing-namespace-docstring :level :warning :row 1 :col 5
+   :message "Add a docstring to the namespace."}]}
