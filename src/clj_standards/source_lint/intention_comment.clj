@@ -1,8 +1,7 @@
 (ns clj-standards.source-lint.intention-comment
   "Check that each test starts with a comment that gives its intention."
   (:require
-   [rewrite-clj.node :as node]
-   [rewrite-clj.parser :as parser]))
+   [rewrite-clj.node :as node]))
 
 (defn- comment-text?
   "Return true if `item` is a comment that contains more than semicolons."
@@ -24,21 +23,21 @@
     (boolean (some comment-text? (eduction after-name after-macro)))))
 
 (defn- forms-by-location
-  "Return a map from `[row col]` to each list in the text `source`."
-  [source]
+  "Return a map from `[row col]` to each list in `root`."
+  [root]
   (into {}
         (comp (filter #(= :list (node/tag %)))
               (map (juxt (comp (juxt :row :col) meta) identity)))
-        (tree-seq node/inner? node/children (parser/parse-string-all source))))
+        (tree-seq node/inner? node/children root)))
 
 (defn findings
-  "Return a finding for each test in `source` without an intention comment.
+  "Return a finding for each test in `root` without an intention comment.
 
-   `source` is the text of a file. `definitions` are the definitions of its
+   `root` is the node of a file. `definitions` are the definitions of its
    tests, from the analysis data of clj-kondo. Ignore a definition without a form
    at its location, because a macro made it and there is no place for a comment."
-  [source definitions]
-  (let [forms (forms-by-location source)]
+  [root definitions]
+  (let [forms (forms-by-location root)]
     (into []
           (comp (filter (fn [{:keys [row col]}]
                           (when-let [test-form (get forms [row col])]

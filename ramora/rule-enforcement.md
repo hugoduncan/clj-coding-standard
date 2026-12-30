@@ -9,7 +9,7 @@ change a rule or a check.
 | Status | Meaning |
 | --- | --- |
 | Checked | The shared configuration or `source-lint` finds the usual violations. |
-| Partial | The shared configuration or a clj-kondo default finds some violations. |
+| Partial | These tools, or a clj-kondo default, find some violations. |
 | None | No check exists, but a tool can do one. |
 | Review | A tool cannot decide. A reviewer must judge the meaning or the intent. |
 
@@ -96,7 +96,7 @@ replaces the shared hook without a warning.
 | Rule | Status | Check, or reason |
 | --- | --- | --- |
 | Simplified Technical English | None | Source: extract the text for a prose linter such as Vale |
-| `;;;` for sections, without decoration | None | Source: examine the comment lines |
+| `;;;` for sections, without decoration | Partial | `:clj-standards/decorated-comment`, in `source-lint`. It cannot find a heading with `;;`, but finds decoration |
 | Docstring for each public function | Checked | `:missing-docstring` |
 | Docstring for each namespace | Checked | `:clj-standards/missing-namespace-docstring`, a hook on `ns` |
 | Docstring format | Partial | Three `:docstring-*` linters. Review the content |

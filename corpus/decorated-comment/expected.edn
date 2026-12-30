@@ -1,0 +1,20 @@
+{"src/decorated_comment/failing.clj"
+ [{:type :clj-standards/decorated-comment :level :error :row 4 :col 1
+   :message "Separate sections with a ;;; heading, without decoration."}
+  {:type :clj-standards/decorated-comment :level :error :row 6 :col 1
+   :message "Separate sections with a ;;; heading, without decoration."}
+  {:type :clj-standards/decorated-comment :level :error :row 13 :col 1
+   :message "Separate sections with a ;;; heading, without decoration."}
+  {:type :clj-standards/decorated-comment :level :error :row 18 :col 3
+   :message "Separate sections with a ;;; heading, without decoration."}
+  {:type :clj-standards/decorated-comment :level :error :row 21 :col 1
+   :message "Separate sections with a ;;; heading, without decoration."}
+  {:type :clj-standards/decorated-comment :level :error :row 26 :col 17
+   :message "Separate sections with a ;;; heading, without decoration."}
+  {:type :clj-standards/decorated-comment :level :error :row 28 :col 1
+   :message "Separate sections with a ;;; heading, without decoration."}
+  {:type :clj-standards/decorated-comment :level :error :row 29 :col 1
+   :message "Separate sections with a ;;; heading, without decoration."}
+  {:type :clj-standards/decorated-comment :level :error :row 30 :col 1
+   :message "Separate sections with a ;;; heading, without decoration."}]
+ "src/decorated_comment/passing.clj" []}

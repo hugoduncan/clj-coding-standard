@@ -24,8 +24,8 @@ Design choices and exceptions still need a reviewer.
 
 Provisional. The rules, file locations and configuration can change without
 notice. There are no releases. Custom checks exist for var aliases, namespace
-docstrings, and the names, docstrings, descriptions and intention comments of tests. More
-are planned.
+docstrings, and the names, docstrings, descriptions and intention comments of tests. Another
+check finds decorated comments. More are planned.
 
 ## Installation
 
@@ -97,7 +97,8 @@ bb source-lint
 bb source-lint test/my_project/core_test.clj
 ```
 
-It reports each test that does not have a comment between its name and its first form. To
+It reports each test that does not have a comment between its name and its first form, and
+each comment that uses decoration, such as `;; -----` or `;;;;`, to separate sections. To
 examine other paths by default, use the option `:default-paths` of `source-lint/run`.
 
 The skill tells authors to declare the syntax of macros for clj-kondo. The
