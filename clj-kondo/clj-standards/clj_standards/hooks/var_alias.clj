@@ -1,7 +1,8 @@
 (ns clj-standards.hooks.var-alias
   "Check that a `def` does not give a var another name, as a clj-kondo hook."
   (:require
-   [clj-kondo.hooks-api :as api]))
+   [clj-kondo.hooks-api :as api]
+   [clj-standards.hooks.metadata :as metadata]))
 
 (defn- class-name?
   "Return true if the last part of `s` starts with a capital letter.
@@ -14,14 +15,6 @@
   "Return true if `var-name` is the name of a dynamic var by convention."
   [var-name]
   (boolean (re-find #"^\*.+\*$" (str var-name))))
-
-(defn- dynamic?
-  "Return true if the metadata of `name-node` declares a dynamic var."
-  [name-node]
-  (boolean (some #(let [metadata (api/sexpr %)]
-                    (or (= :dynamic metadata)
-                        (and (map? metadata) (:dynamic metadata))))
-                 (:meta name-node))))
 
 (defn- var-quote?
   "Return true if `node` is a var quote, such as `#'str/join`."
@@ -64,7 +57,7 @@
       (when-let [sym (value-symbol (last args))]
         (when (and (names-var? sym)
                    (not (earmuffed? (name sym)))
-                   (not (dynamic? name-node))
+                   (not (metadata/flagged? name-node :dynamic))
                    (not (and (var-quote? (last args))
                              (allow-var-quotes? config))))
           (api/reg-finding!
