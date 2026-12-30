@@ -19,8 +19,8 @@ A coding standard for Clojure and Babashka, with tools to help enforce it. See t
   and the ignore hints of clj-kondo, which it uses as a Babashka pod.
 - Tests lint the examples in `corpus/` with both tools. See the
   [rule corpus](../ramora/rule-corpus.md) document.
-- Custom checks exist for namespace docstrings, var aliases, and the names, docstrings and
-  descriptions of tests, as clj-kondo hooks. One hook does the three checks of `deftest`.
+- Custom checks exist for the docstrings of namespaces and protocol methods, var aliases,
+  and the names, docstrings and descriptions of tests, as clj-kondo hooks. One hook does the three checks of `deftest`.
   The [rule enforcement](../ramora/rule-enforcement.md) inventory shows the check for each
   rule, and the rules that have none.
 - The tests also examine `.bb` files. clj-kondo needs the paths of these files before the
@@ -33,8 +33,7 @@ A coding standard for Clojure and Babashka, with tools to help enforce it. See t
 - The tests need clj-kondo 2026.05.25 or later on the `PATH`.
 - This repository uses its own clj-kondo configuration, through `.clj-kondo/config.edn`.
 - The tools follow the project tooling instructions. See [AGENTS.md](../AGENTS.md).
-- Task [016](../munera/open/016-check-protocol-method-docstrings/requirements.md) is planned,
-  but not started. It adds a check for the docstrings of protocol methods.
+- There are no open tasks.
 
 ## Where to look
 

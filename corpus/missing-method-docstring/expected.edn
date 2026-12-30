@@ -1,0 +1,6 @@
+{"src/missing_method_docstring/failing.clj"
+ [{:type :clj-standards/missing-method-docstring :level :warning :row 7 :col 4
+   :message "Add a docstring to the method, after its argument vectors."}
+  {:type :clj-standards/missing-method-docstring :level :warning :row 10 :col 12
+   :message "Add a docstring to the method, after its argument vectors."}]
+ "src/missing_method_docstring/passing.clj" []}

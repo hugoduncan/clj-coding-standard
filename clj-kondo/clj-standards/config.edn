@@ -16,6 +16,7 @@
   :equals-expected-position {:level :warning :only-in-test-assertion true}
   :clj-standards/var-alias {:level :error}
   :clj-standards/missing-namespace-docstring {:level :warning}
+  :clj-standards/missing-method-docstring {:level :warning}
   :clj-standards/generic-test-name {:level :error}
   :clj-standards/test-docstring {:level :error}
   :clj-standards/missing-testing {:level :error}
@@ -147,6 +148,7 @@
  :hooks
  {:analyze-call
   {clojure.core/def clj-standards.hooks.var-alias/check-def
+   clojure.core/defprotocol clj-standards.hooks.method-docstring/check-defprotocol
    clojure.core/ns clj-standards.hooks.namespace-docstring/check-ns
    clojure.test/deftest clj-standards.hooks.deftest/check-deftest
    clojure.test/deftest- clj-standards.hooks.deftest/check-deftest}}

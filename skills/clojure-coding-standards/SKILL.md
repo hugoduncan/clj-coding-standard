@@ -17,7 +17,8 @@ Language-level Clojure coding standards for maintainable, readable code.
 ## Core Formatting Rules
 
 ### Function Structure
-- **Doc strings** always come **before** the argument vector
+- **Doc strings** always come **before** the argument vector. The exception is a method in
+  `defprotocol`, which must have its docstring after its argument vectors
 - **File size limit**: 800 lines maximum per file
 - **No lazy sequences** unless explicitly required. Use a transducer, an `eduction` or
   an eager function instead
@@ -166,7 +167,8 @@ Write docstrings, comments and test descriptions succinctly. Use Simplified Tech
 
 ### Comment Hierarchy
 - **Section separators**: Use `;;;` prefix (no decorative lines)
-- **Function docs**: Public functions get docstrings. Document current state only.
+- **Function docs**: Public functions and protocol methods get docstrings. Document
+  current state only.
 - **Inline comments**: Focus on WHY, not WHAT
 - **Namespace docs**: Each namespace gets a docstring
 
