@@ -456,17 +456,54 @@
     (testing "the excluded name has no finding"
       (is (= [] (reported-files (run-source-lint project-dir {} "test")))))))
 
-(deftest parent-of-a-linked-directory-is-in-the-target-of-the-link
-  ;; If the checker removed `link/..` from the path, it would examine a different file.
+(deftest linked-file-has-findings-for-each-type-of-link
+  ;; clj-kondo can use a name that the checker does not select. The checker must then
+  ;; also find the tests of the file.
+  (doseq [[label link target paths]
+          [["a link to a file" "test/a.clj" "../shared/a.clj" ["shared" "test"]]
+           ["a hidden link to a file" "test/.a.clj" "../shared/a.clj" ["shared" "test"]]
+           ["a hidden link to a directory" "test/.link" "../shared" ["shared" "test"]]]]
+    (testing label
+      (with-consumer-project [project-dir {:example-dir example-dir}]
+        (write-files! project-dir {"shared/a.clj" uncommented-test
+                                   "test/b.clj"   "(ns b)\n"})
+        (fs/create-sym-link (fs/path project-dir link) target)
+        (testing "gives one finding"
+          (is (= ["shared/a.clj"]
+                 (reported-files (apply run-source-lint project-dir {} paths)))))))))
+
+(deftest file-with-an-absolute-and-a-relative-path-has-one-finding
+  ;; A script can combine paths from different sources.
   (with-consumer-project [project-dir {:example-dir example-dir}]
-    (write-files! project-dir {"other/a.clj"      uncommented-test
+    (write-files! project-dir {"src/sub/a.clj" uncommented-test})
+    (let [absolute (str (fs/path project-dir "src" "sub"))]
+      (testing "the finding has the name from the first path"
+        (is (= [(str (fs/path absolute "a.clj"))]
+               (reported-files (run-source-lint project-dir {} absolute "src"))))))))
+
+(deftest parent-of-a-linked-directory-is-in-the-target-of-the-link
+  ;; If the checker removed `link/..` from the path, it would examine the project
+  ;; directory, which contains a different file with the same name.
+  (with-consumer-project [project-dir {:example-dir example-dir}]
+    (write-files! project-dir {"a.clj"            "(ns a)\n;; ----\n"
+                               "other/a.clj"      uncommented-test
                                "other/deep/b.clj" "(ns b)\n"})
     (fs/create-sym-link (fs/path project-dir "link") "other/deep")
-    (doseq [[path expected] [["link/../a.clj" ["link/../a.clj"]]
-                             ["link/.." ["other/a.clj"]]]]
+    (doseq [path ["link/../a.clj" "link/.."]]
       (testing (str "the path " path " gives the finding of the file")
-        (is (= expected
+        (is (= [(str (fs/path (fs/real-path project-dir) "other" "a.clj"))]
                (reported-files (run-source-lint project-dir {} path))))))))
+
+(deftest exclude-files-applies-to-all-the-checks-of-a-file
+  ;; clj-kondo and the checker must compare the pattern with the same name.
+  (with-consumer-project
+    [project-dir {:example-dir  example-dir
+                  :local-config {:exclude-files "/a\\.clj$"}}]
+    (write-files! project-dir {"a.clj"     (str uncommented-test ";; ----\n")
+                               "src/a.clj" (str uncommented-test ";; ----\n")})
+    (testing "a pattern with a directory excludes no check of a file without one"
+      (is (= ["a.clj" "a.clj"]
+             (reported-files (run-source-lint project-dir {} ".")))))))
 
 (deftest source-lint-ignores-a-directory-with-the-name-of-a-source-file
   ;; The extension of a directory does not make it a file.
@@ -511,6 +548,10 @@
             "(ns broken)\n(foo" [2 5]]
            ["a syntax error with a level that does not stop a commit" :info
             "(ns broken)\n(foo" [2 5]]
+           ["a token with a location in a different format" :off
+            "(ns broken)\n(def a ::)" [2 10]]
+           ["a symbol that prevents clj-kondo from returning its findings" :off
+            "(ns broken)\n(def a b/)" [0 0]]
            ["a hint that the checker cannot read" :off
             "#_{:clj-kondo/ignore [{:a}]}\n(ns broken)\n" [0 0]]
            ["nested forms that only clj-kondo cannot read" :error

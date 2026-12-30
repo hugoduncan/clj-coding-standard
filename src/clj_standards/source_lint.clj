@@ -47,7 +47,10 @@
    [(cond-> {:lint     lint-paths
              :parallel true
              :repro    true
-             :config   {:analysis
+             :config   {;; For a symbol such as `a/`, the pod cannot return the
+                        ;; finding of this linter, and then returns no findings.
+                        :linters {:unresolved-namespace {:level :off}}
+                        :analysis
                         {:var-definitions       true
                          ;; clj-kondo returns the usages by default. We do not read
                          ;; them, and their transfer is slow in a large project.
@@ -57,10 +60,16 @@
       config-dir (assoc :config-dir config-dir))]))
 
 (defn- by-filename
-  "Return `items`, findings or definitions, in a map by their normalized filename."
-  [items]
+  "Return `items`, findings or definitions, in a map by the selected name of the file.
+
+   `names` is a map from the real path of each selected file to this name. Ignore the
+   items for other files, which clj-kondo can also read in a directory."
+  [names items]
   (group-by :filename
-            (eduction (map #(update % :filename files/normalized)) items)))
+            (eduction (keep #(when-let [filename (get names (files/real-path
+                                                             (:filename %)))]
+                               (assoc % :filename filename)))
+                      items)))
 
 (defn- input-error?
   "Return true if `finding` shows that clj-kondo could not read all of a file."
@@ -92,18 +101,19 @@
   "Return a finding for the file or path `filename`, which the checker cannot check.
 
    The type is the one that clj-kondo uses for a file that it cannot read. `location`
-   has the `:row` and `:col`, or is nil if they are not known."
-  [filename location message]
-  (merge {:filename filename :row 0 :col 0 :type :file :level :error :message message}
-         (select-keys location [:row :col])))
+   has the `:row` and `:col`, or is empty if they are not known."
+  [filename {:keys [row col] :or {row 0 col 0}} message]
+  {:filename filename :row row :col col :type :file :level :error :message message})
 
 (defn- unreadable
   "Return a finding for the file `filename`, in which a check threw `throwable`."
   [filename throwable]
-  (unchecked filename
-             (ex-data throwable)
-             (str "Correct the file, because the checker cannot read it: "
-                  (or (ex-message throwable) (class throwable)))))
+  (let [{:keys [line] :as data} (ex-data throwable)]
+    (unchecked filename
+               ;; Some errors of the reader have a `:line` in place of a `:row`.
+               (cond-> data line (assoc :row line))
+               (str "Correct the file, because the checker cannot read it: "
+                    (or (ex-message throwable) (class throwable))))))
 
 (defn- check-source
   "Return the findings of all the checks for the file `filename`.
@@ -154,7 +164,7 @@
    A finding is a map with `:filename`, `:row`, `:col`, `:type`, `:level` and
    `:message`. Include the errors that prevent clj-kondo from reading a file fully,
    because the checks of such a file can be incomplete. Also include a finding for
-   each path that the checker cannot check.
+   each of `:paths` that the checker cannot check.
 
    clj-kondo stores the syntax that macros declare in the configuration directory,
    and uses it in other files from the next run. Thus the first run can miss the
@@ -170,15 +180,17 @@
         (files/select (:config (run-clj-kondo [] config-dir)) paths)
 
         {:keys [analysis config] :as analysed} (run-clj-kondo lint-paths config-dir)
-        input-errors (by-filename (eduction (filter input-error?)
-                                            (:findings analysed)))
-        tests        (by-filename (eduction (filter test-definition?)
-                                            (:var-definitions analysis)))
-        namespaces   (by-filename (sort-by :row (:namespace-definitions analysis)))]
+        names        (into {} (map (juxt files/real-path identity)) filenames)
+        input-errors (by-filename names (eduction (filter input-error?)
+                                                  (:findings analysed)))
+        tests        (by-filename names (eduction (filter test-definition?)
+                                                  (:var-definitions analysis)))
+        namespaces   (by-filename names (sort-by :row (:namespace-definitions
+                                                       analysis)))]
     (->> filenames
          (pmap #(check-file config % (get input-errors %) (get tests %)
                             (get namespaces %)))
-         (into (mapv (fn [[path message]] (unchecked path nil message)) problems)
+         (into (mapv (fn [[path message]] (unchecked path {} message)) problems)
                cat)
          (sort-by (juxt :filename :row :col :type)))))
 
