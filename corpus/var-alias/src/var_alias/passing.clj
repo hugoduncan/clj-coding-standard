@@ -1,0 +1,45 @@
+(ns var-alias.passing
+  "Examples for the var-alias rule."
+  (:require
+   [clojure.string :as str])
+  (:import
+   (java.util Date)))
+
+(defn join
+  "Join `strings` with `separator`, with a forwarding function."
+  [separator strings]
+  (str/join separator strings))
+
+(def join-lines
+  "Join strings with a new line. The value is computed."
+  (partial str/join "\n"))
+
+(def ^:dynamic *format-name*
+  "Function that formats a name. A caller can bind a different function."
+  str/capitalize)
+
+(def loading-namespace
+  "Namespace that was current when this file was loaded."
+  *ns*)
+
+(def date-class
+  "Class of the dates."
+  Date)
+
+(def text-class
+  "Class of the text."
+  String)
+
+(def largest-count
+  "Largest permitted count."
+  Long/MAX_VALUE)
+
+(def join-symbol
+  "Symbol that names a function."
+  'str/join)
+
+;; A caller can replace `str/trim`, so keep the original function.
+#_{:clj-kondo/ignore [:clj-standards/var-alias]}
+(def original-trim
+  "Original function to remove spaces."
+  str/trim)

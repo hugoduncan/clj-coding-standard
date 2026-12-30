@@ -34,7 +34,10 @@ solution. The agent added the alternatives and these reasons:
 - Expected benefit: the function has a clear signature and docstring in each namespace.
 - Expected cost: a forwarding function repeats the argument list, and must change with it.
 - Expected cost: a project with many aliases must write many functions, or opt out.
-- Observed: none at this time.
+- Limit: a forwarding function cannot keep an original function before other code replaces
+  it. That case needs an alias and an ignore comment with the reason.
+- Observed: the check gave 221 findings in eight projects. 110 are var quotes in tests,
+  most of them to call private functions. Two keep an original function.
 
 ## Relationships
 

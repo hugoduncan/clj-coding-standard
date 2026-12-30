@@ -1,0 +1,10 @@
+{"src/var_alias/failing.clj"
+ [{:type :clj-standards/var-alias :level :error :row 7 :col 6
+   :message "Write a forwarding function, or use the var directly, instead of an alias."}
+  {:type :clj-standards/var-alias :level :error :row 11 :col 16
+   :message "Write a forwarding function, or use the var directly, instead of an alias."}
+  {:type :clj-standards/var-alias :level :error :row 13 :col 6
+   :message "Write a forwarding function, or use the var directly, instead of an alias."}
+  {:type :clj-standards/var-alias :level :error :row 17 :col 6
+   :message "Write a forwarding function, or use the var directly, instead of an alias."}]
+ "src/var_alias/passing.clj" []}

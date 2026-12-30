@@ -21,8 +21,8 @@ Design choices and exceptions still need a reviewer.
 ## Status
 
 Provisional. The rules, file locations and configuration can change without
-notice. There are no releases. Custom checks exist for namespace docstrings and
-generic test names, and more are planned.
+notice. There are no releases. Custom checks exist for var aliases, namespace
+docstrings and generic test names, and more are planned.
 
 ## Installation
 
@@ -81,8 +81,8 @@ All the rules are on by default. A warning or an error gives a non-zero exit cod
 either can stop a commit or a CI job.
 
 clj-kondo permits only one hook for each var. If your project has its own hook for
-`clojure.core/ns` or `clojure.test/deftest`, it replaces the hook of the standard without
-a warning.
+`clojure.core/def`, `clojure.core/ns` or `clojure.test/deftest`, it replaces the hook of
+the standard without a warning.
 
 To turn off a rule, override it in your project's `.clj-kondo/config.edn`. The rules about
 sleeps, mocks and source inspection in tests are in the group `clj-standards-tests`:
@@ -95,6 +95,17 @@ sleeps, mocks and source inspection in tests are in the group `clj-standards-tes
  :config-in-ns
  {clj-standards-tests
   {:linters {:discouraged-var {clojure.core/with-redefs {:level :off}}}}}}
+```
+
+To permit one form, put an ignore comment before it and give the reason. For example, a
+var alias is necessary to keep a function before other code replaces it:
+
+```clojure
+;; The test runner replaces `report`, so keep the original function.
+#_{:clj-kondo/ignore [:clj-standards/var-alias]}
+(def original-report
+  "Original function to report test results."
+  t/report)
 ```
 
 ## Development

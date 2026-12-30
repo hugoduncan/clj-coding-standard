@@ -8,7 +8,7 @@ name to an existing var.
 ## Context
 
 The skill says not to `def` a local alias, and no check finds one. In
-[task 004](../../closed/004-inventory-rule-enforcement/implementation.md), a first version
+[task 004](../004-inventory-rule-enforcement/implementation.md), a first version
 gave 115 findings, some possibly for classes. The project owner selected this rule as the
 third custom check, with a forwarding function as the preferred fix.
 
