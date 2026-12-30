@@ -80,6 +80,9 @@
              :repro  true
              :config {:analysis
                       {:var-definitions       true
+                       ;; clj-kondo returns the usages by default. We do not read
+                       ;; them, and their transfer is slow in a large project.
+                       :var-usages            false
                        :namespace-definitions {:meta [:clj-kondo/config
                                                       :clj-kondo/ignore]}}}}
       config-dir (assoc :config-dir config-dir))]))
