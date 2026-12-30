@@ -1,0 +1,60 @@
+# Rule corpus
+
+The `corpus/` directory contains examples of code that obeys or breaks the rules of the
+standard. The tests lint each example and compare all findings with the expected
+findings. [D4](../systura/decisions/cljstd/decisions/D4-test-rules-with-a-corpus-of-examples.md)
+gives the reasons for this design.
+
+## Run the tests
+
+Install [Babashka](https://babashka.org) and
+[clj-kondo](https://github.com/clj-kondo/clj-kondo). Then run this command from the root
+of the repository:
+
+```bash
+bb test
+```
+
+The messages and locations are from clj-kondo v2026.04.15. A different version can give
+different results.
+
+## Layout
+
+Each directory is a small project with the examples for one rule:
+
+```text
+corpus/thread-sleep/
+  expected.edn
+  src/thread_sleep/passing.clj
+  test/thread_sleep/failing_test.clj
+  test/thread_sleep/passing_test.clj
+```
+
+`expected.edn` maps each file to its findings, in order of location. A file without
+findings must have an empty vector:
+
+```clojure
+{"src/thread_sleep/passing.clj" []
+ "test/thread_sleep/failing_test.clj"
+ [{:type :discouraged-java-method :level :error :row 10 :col 7
+   :message "Do not sleep in tests."}]
+ "test/thread_sleep/passing_test.clj" []}
+```
+
+## Add a rule
+
+1. Make a directory with the name of the rule.
+2. Add an example that fails and an example that passes. Include each permitted
+   exception. Put the example in `test/` if the rule applies only to tests.
+3. Obey all the other rules of the standard in the examples.
+4. Write the expected findings before you run the tests.
+5. Add the rule to the configuration and run `bb test`.
+
+A test fails if a rule in the configuration has no failing example.
+
+## Test set-up
+
+The namespace `clj-standards.consumer-project` copies an example to a temporary project
+and installs the configuration as [the README](../README.md) describes. Use
+`with-consumer-project` and `lint` in new tests. The option `:local-config` gives the
+temporary project its own configuration.

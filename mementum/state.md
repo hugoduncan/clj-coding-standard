@@ -13,8 +13,9 @@ A coding standard for Clojure and Babashka, with tools to help enforce it. See t
 - The project is provisional and has no releases.
 - The [coding skill](../skills/clojure-coding-standards/SKILL.md) and the
   [clj-kondo configuration](../clj-kondo/clj-standards.edn) exist.
-- Custom checks are planned but do not exist. There is no Clojure source code and
-  there are no tests.
+- Tests lint the examples in `corpus/` with the clj-kondo configuration. See the
+  [rule corpus](../ramora/rule-corpus.md) document.
+- Custom checks are planned but do not exist.
 - The coding skill contains only language-level rules, as requirement R1 specifies.
 - There are no open tasks.
 
@@ -35,6 +36,7 @@ Run these commands from the repository root:
 bb install-hooks   # install the commit hooks
 bb pre-commit      # run the commit hooks on all tracked files
 bb link-lint       # check the links in documents
+bb test            # test the clj-kondo configuration on the corpus
 ```
 
 After you change a Systura definition, repair the indexes and validate the model:

@@ -5,5 +5,5 @@
 - [x] Test for rules without examples.
 - [x] Override test.
 - [x] Make sure that the tests can fail.
-- [ ] Update the documentation.
-- [ ] Run `bb test` and `bb pre-commit`.
+- [x] Update the documentation.
+- [x] Run `bb test` and `bb pre-commit`.

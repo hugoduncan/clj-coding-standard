@@ -67,6 +67,11 @@ To change a rule, override it in your project's `.clj-kondo/config.edn`:
  :linters {:missing-docstring {:level :error}}}
 ```
 
+## Development
+
+Run the tests with `bb test`. The [rule corpus](ramora/rule-corpus.md) document
+tells you how to add an example for a rule.
+
 ## AI usage
 
 This project is developed with the help of AI coding agents.
