@@ -134,6 +134,8 @@ It reports these problems:
 - a test that does not have a comment between its name and its first form
 - a comment that uses decoration, such as `;; -----` or `;;;;`, to separate sections
 - a file with more than 800 lines, including comments and blank lines
+- a file with a syntax error
+- a path that does not exist, or a file that is not a `.clj`, `.cljc` or `.bb` file
 
 To examine other paths by default, use the option `:default-paths` of `source-lint/run`.
 
@@ -143,7 +145,8 @@ versions ignore it without a warning.
 
 clj-kondo writes these declarations to files in `.clj-kondo/`, and uses them in other
 files from the next run. Commit the generated files, but not `.clj-kondo/.cache`.
-Otherwise, the first run in a new checkout can report false errors.
+Otherwise, the first run in a new checkout can report false errors. The first run of the
+source checker can also miss tests that a macro of the project defines.
 
 All the rules are on by default. A warning or an error gives a non-zero exit code, so
 either can stop a commit or a CI job.
@@ -152,6 +155,16 @@ clj-kondo permits only one hook for each var. If your project has its own hook f
 `clojure.core/def`, `clojure.core/defprotocol`, `clojure.core/ns` or `clojure.test/deftest`,
 it replaces the hook of the standard without a warning. The hook for `deftest` does three
 checks.
+
+clj-kondo does not apply the hook for `deftest` to a macro that declares
+`:clj-kondo/lint-as 'clojure.test/deftest`. To check the names, docstrings and descriptions
+of such tests, register the hook for the macro:
+
+```clojure
+{:config-paths ["clj-standards"]
+ :hooks {:analyze-call {my-project.macros/define-test
+                        clj-standards.hooks.deftest/check-deftest}}}
+```
 
 To turn off a rule, override it in your project's `.clj-kondo/config.edn`. This also applies
 to the rules of the source checker, which reads the same configuration. The rules about
@@ -196,11 +209,11 @@ For the source checker, a hint applies to the comments between the hint and the 
 and to the comments in that form:
 
 ```clojure
-;; This diagram shows the layout of a record.
+;; This table shows the layout of a record.
 #_{:clj-kondo/ignore [:clj-standards/decorated-comment]}
-;; +--------+
-;; | header |
-;; +--------+
+;; Field   Bytes
+;; ------  -----
+;; header  8
 (def header-size
   "Number of bytes in a header."
   8)
@@ -231,7 +244,9 @@ To permit more than one problem, give all the linters in one hint.
 Give the name of the linter in the hint. The source checker also obeys `:ignore`,
 `:config-in-ns`, `:ns-groups`, `:exclude-files`, and the metadata `:clj-kondo/config` and
 `:clj-kondo/ignore` of a namespace. It does not obey `:config-in-call`, or hints for only one
-language. See the
+language. It compares `:exclude-files` and `:filename-pattern` with the path of a file
+without `./` at the start, but clj-kondo compares them with the path as you write it. Thus
+do not use `^\\./` in these patterns. See the
 [clj-kondo documentation](https://github.com/clj-kondo/clj-kondo/blob/master/doc/config.md).
 
 ## Development

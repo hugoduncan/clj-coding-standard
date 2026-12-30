@@ -3,6 +3,11 @@
 This inventory shows the checks for the rules about tests and their names.
 The [index](../rule-enforcement.md) gives the meaning of each status.
 
+The hook on `deftest` does not apply to a macro that declares `deftest` with
+`:clj-kondo/lint-as`. A project can register the hook for its own macro, as the
+[README](../../README.md) describes. `source-lint` finds the tests of these macros without
+this.
+
 ## Tests
 
 | Rule | Status | Check, or reason |

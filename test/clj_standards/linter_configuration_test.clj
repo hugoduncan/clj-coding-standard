@@ -170,3 +170,34 @@
           (is (= expected
                  (update-vals (lint project-dir)
                               #(mapv (juxt :row :level) %)))))))))
+
+(deftest shared-deftest-hook-applies-to-a-macro-that-registers-it
+  ;; clj-kondo does not apply the hook of `deftest` to a macro with `:lint-as`.
+  ;; README.md tells a project to register the hook for its own macro.
+  (testing "a test from a macro with the syntax of deftest"
+    (doseq [[label local-config expected]
+            [["without the hook has no finding of its name" {} []]
+             ["with the hook has a finding of its name"
+              {:hooks {:analyze-call
+                       {'example.macros/define-test
+                        'clj-standards.hooks.deftest/check-deftest}}}
+              [:clj-standards/generic-test-name]]]]
+      (testing label
+        (with-consumer-project [project-dir {:example-dir  "corpus/defmulti"
+                                             :local-config local-config}]
+          (write-files!
+           project-dir
+           {"test/example/macros.clj"
+            (str "(ns example.macros\n  \"Example.\"\n"
+                 "  (:require [clojure.test :as t]))\n"
+                 "(defmacro define-test\n  \"Define a test.\"\n"
+                 "  {:clj-kondo/lint-as 'clojure.test/deftest}\n"
+                 "  [test-name & body]\n  `(t/deftest ~test-name ~@body))\n")
+            "test/example/word_test.clj"
+            (str "(ns example.word-test\n  \"Example.\"\n"
+                 "  (:require [clojure.test :as t] [example.macros :as m]))\n"
+                 "(m/define-test word-test\n  ;; Intention.\n"
+                 "  (t/testing \"a word\" (t/is (= 1 (inc 0)))))\n")})
+          (is (= expected
+                 (mapv :type (get (lint project-dir)
+                                  "test/example/word_test.clj")))))))))
