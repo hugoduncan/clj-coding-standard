@@ -34,10 +34,9 @@ A coding standard for Clojure and Babashka, with tools to help enforce it. See t
 - The tests need clj-kondo 2026.05.25 or later on the `PATH`.
 - This repository uses its own clj-kondo configuration, through `.clj-kondo/config.edn`.
 - The tools follow the project tooling instructions. See [AGENTS.md](../AGENTS.md).
-- `cljdev` uses a JVM REPL here, because `deps.edn` exists. Projects that install the
-  source checker need that file, so `cljdev` cannot use its Babashka REPL.
-- Do not commit the files that `bb cljdev test-gaps` creates in `.clj-kondo/`. It analyses
-  the examples in `corpus/`, and clj-kondo then writes their macro configuration there.
+- `cljdev` runs the tests in a Babashka REPL. Its settings are in
+  [cljdev.edn](../cljdev.edn). Keep `deps.edn`, because projects that install the source
+  checker need it.
 - There are no open tasks.
 
 ## Where to look
@@ -63,6 +62,7 @@ bb code-lint       # lint our own code with the shared configuration
 bb source-lint     # check our own code with the source checker
 bb cljdev check    # reload changes and run the related tests in a REPL
 bb cljdev test     # run all the tests in the same REPL
+bb cljdev test-gaps clj-standards.source-lint # list public functions without a direct test
 bb code-format fix # correct the format of our own code
 bb outdated        # report outdated dependencies
 bb test            # test both tools on the corpus

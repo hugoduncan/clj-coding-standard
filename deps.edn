@@ -1,10 +1,3 @@
 ;; Do not delete this file, although this is a Babashka project. Projects that install
 ;; the source checker as a dependency need it as the manifest of the library.
-{:paths ["src"]
- ;; Babashka contains these libraries. Only the JVM REPL that cljdev starts needs them.
- :aliases
- {:dev {:extra-paths ["test"]
-        :extra-deps  {babashka/fs             {:mvn/version "0.5.35"}
-                      babashka/babashka.pods  {:mvn/version "0.3.3"}
-                      babashka/process        {:mvn/version "0.6.27"}
-                      rewrite-clj/rewrite-clj {:mvn/version "1.3.59"}}}}}
+{:paths ["src"]}

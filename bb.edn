@@ -18,8 +18,8 @@
   {:doc      "Check or correct the format of our own code: bb code-format [check|fix]"
    :requires ([hugoduncan.bb-task-lib.cljfmt :as cljfmt])
    :task     (cljfmt/run {:default-paths ["bb.edn" ".clj-kondo/config.edn"
-                                          "clj-kondo" "corpus" "deps.edn" "src"
-                                          "test"]})}
+                                          "clj-kondo" "cljdev.edn" "corpus"
+                                          "deps.edn" "src" "test"]})}
 
   code-lint
   {:doc      "Lint our own code with clj-kondo and the shared configuration"

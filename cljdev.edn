@@ -1,0 +1,4 @@
+;; Settings of cljdev, which reloads changes and runs tests in a REPL.
+{:runtime       :bb
+ ;; The examples are test data. Many of them break the rules intentionally.
+ :exclude-paths ["corpus"]}
