@@ -65,6 +65,28 @@
               (distinct))
         paths))
 
+(defn- paths-to-lint
+  "Return the paths that make clj-kondo examine `paths` in parallel.
+
+   One thread of clj-kondo examines all the files of a directory in `:lint`. Thus
+   replace each directory with the directories in it that contain `files`, the
+   source files. Put a directory before its parent, because clj-kondo gives a file
+   to the first directory that contains it."
+  [paths files]
+  (let [other-paths (into [] (remove fs/directory?) paths)
+        selected?   (into #{} (map normalized) other-paths)
+        ;; The parent of a file in the current directory is the empty string, so
+        ;; that it is last in this order.
+        directories (into (sorted-set-by (comp - compare))
+                          (comp (remove selected?)
+                                (map (comp str fs/parent)))
+                          files)]
+    ;; clj-kondo does not examine `.bb` files in directories, and skips a file that
+    ;; comes after its directory.
+    (-> (filterv #(= "bb" (fs/extension %)) files)
+        (into other-paths)
+        (into (map #(if (= "" %) "." %)) directories))))
+
 (defn- analyse
   "Return the `:findings`, `:analysis` and `:config` of clj-kondo for `paths`.
 
@@ -74,17 +96,16 @@
   (pods/invoke
    (:pod/id @pod)
    'pod.borkdude.clj-kondo/run!
-   [(cond-> {;; clj-kondo does not examine `.bb` files in directories, and skips
-             ;; a file that comes after its directory.
-             :lint   (into (filterv #(= "bb" (fs/extension %)) files) paths)
-             :repro  true
-             :config {:analysis
-                      {:var-definitions       true
-                       ;; clj-kondo returns the usages by default. We do not read
-                       ;; them, and their transfer is slow in a large project.
-                       :var-usages            false
-                       :namespace-definitions {:meta [:clj-kondo/config
-                                                      :clj-kondo/ignore]}}}}
+   [(cond-> {:lint     (paths-to-lint paths files)
+             :parallel true
+             :repro    true
+             :config   {:analysis
+                        {:var-definitions       true
+                         ;; clj-kondo returns the usages by default. We do not read
+                         ;; them, and their transfer is slow in a large project.
+                         :var-usages            false
+                         :namespace-definitions {:meta [:clj-kondo/config
+                                                        :clj-kondo/ignore]}}}}
       config-dir (assoc :config-dir config-dir))]))
 
 (defn- unreadable?
@@ -158,11 +179,10 @@
         unreadable (by-filename (eduction (filter unreadable?)
                                           (:findings analysed)))]
     (->> files
-         (into (into [] cat (vals unreadable))
-               (comp (remove #(contains? unreadable %))
-                     (remove #(configuration/excluded-file? config %))
-                     (mapcat #(check-file config %
-                                          (get tests %) (get namespaces %)))))
+         (into [] (comp (remove #(contains? unreadable %))
+                        (remove #(configuration/excluded-file? config %))))
+         (pmap #(check-file config % (get tests %) (get namespaces %)))
+         (into (into [] cat (vals unreadable)) cat)
          (sort-by (juxt :filename :row :col :type)))))
 
 ;;; Task

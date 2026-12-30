@@ -269,6 +269,39 @@
         (is (= {:exit 0 :out "No paths to check.\n" :err ""}
                (run-source-lint project-dir {:default-paths ["absent"]})))))))
 
+(deftest source-lint-examines-each-file-once-at-any-depth
+  ;; The checker gives clj-kondo the directories that contain files, which can be in
+  ;; each other. A file must not be absent from the result, or be there two times.
+  (with-consumer-project [project-dir {:example-dir passing-example}]
+    (let [filenames ["root_test.clj" "test/a_test.clj" "test/b/c/d_test.clj"
+                     "test/b/c/script_test.bb"]]
+      (doseq [filename filenames
+              :let     [file (fs/file project-dir filename)]]
+        (fs/create-dirs (fs/parent file))
+        (spit file (str "(ns example (:require [clojure.test :as t]))\n"
+                        "(t/deftest a (t/is (= 1 1)))\n")))
+      (testing "the current directory gives one finding for each file"
+        (let [lines (str/split-lines (:out (run-source-lint project-dir {} ".")))]
+          (is (= filenames
+                 (into [] (map #(first (str/split % #":"))) (pop lines)))))))))
+
+(deftest source-lint-does-not-examine-the-siblings-of-a-selected-file
+  ;; A person who corrects one file must not get the errors of other files.
+  (with-consumer-project [project-dir {:example-dir passing-example}]
+    (spit (fs/file project-dir "src" "broken.clj") "(ns broken")
+    (spit (fs/file project-dir "src" "selected.clj") "(ns selected)\n")
+    (testing "a syntax error in a sibling file has no effect"
+      (is (= {:exit 0 :out "errors: 0, warnings: 0\n" :err ""}
+             (run-source-lint project-dir {} "src/selected.clj"))))))
+
+(deftest source-lint-succeeds-for-a-directory-without-source-files
+  ;; A new project can have an empty source directory.
+  (with-consumer-project [project-dir {:example-dir passing-example}]
+    (fs/create-dirs (fs/path project-dir "empty"))
+    (testing "an empty directory has no findings"
+      (is (= {:exit 0 :out "errors: 0, warnings: 0\n" :err ""}
+             (run-source-lint project-dir {} "empty"))))))
+
 (deftest source-lint-fails-for-input-that-it-cannot-check
   ;; If the checker ignored this input, a project would pass without a check.
   (with-consumer-project [project-dir {:example-dir passing-example}]
