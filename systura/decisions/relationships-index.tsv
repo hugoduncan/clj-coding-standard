@@ -9,6 +9,10 @@ D13	related-to	D11
 D13	related-to	D2
 D13	related-to	D6
 D13	replaces	D12
+D14	addresses	R2
+D14	related-to	D11
+D14	related-to	D13
+D14	related-to	D2
 D2	addresses	R2
 D3	addresses	R1
 D3	related-to	R2
