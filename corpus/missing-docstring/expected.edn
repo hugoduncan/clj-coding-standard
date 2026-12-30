@@ -1,4 +1,4 @@
 {"src/missing_docstring/failing.clj"
- [{:type :missing-docstring :level :warning :row 3 :col 1
+ [{:type :missing-docstring :level :warning :row 4 :col 1
    :message "Missing docstring."}]
  "src/missing_docstring/passing.clj" []}

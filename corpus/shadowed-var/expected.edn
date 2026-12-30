@@ -1,0 +1,6 @@
+{"src/shadowed_var/failing.clj"
+ [{:type :shadowed-var :level :error :row 10 :col 4
+   :message "Shadowed var: clojure.core/name"}
+  {:type :shadowed-var :level :error :row 16 :col 9
+   :message "Shadowed var: shadowed-var.failing/tax-rate"}]
+ "src/shadowed_var/passing.clj" []}

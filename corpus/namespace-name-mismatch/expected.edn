@@ -1,0 +1,4 @@
+{"src/namespace_name_mismatch/failing.clj"
+ [{:type :namespace-name-mismatch :level :error :row 1 :col 5
+   :message "Namespace name does not match file name: namespace-name-mismatch.other"}]
+ "src/namespace_name_mismatch/passing.clj" []}

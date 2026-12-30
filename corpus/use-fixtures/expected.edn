@@ -1,0 +1,4 @@
+{"test/use_fixtures/failing_test.clj"
+ [{:type :discouraged-var :level :error :row 6 :col 1
+   :message "Use a with-xxx macro for setup and teardown."}]
+ "test/use_fixtures/passing_test.clj" []}

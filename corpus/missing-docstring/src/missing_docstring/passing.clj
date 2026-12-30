@@ -1,10 +1,11 @@
-(ns missing-docstring.passing)
+(ns missing-docstring.passing
+  "Examples for the missing-docstring rule.")
 
-(defn- add-tax
+(defn- double-amount
   [amount]
   (* 2 amount))
 
 (defn total
-  "Return the sum of `amounts` with tax."
+  "Return two times the sum of `amounts`."
   [amounts]
-  (add-tax (reduce + amounts)))
+  (double-amount (reduce + amounts)))

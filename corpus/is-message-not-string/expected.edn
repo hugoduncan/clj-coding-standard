@@ -1,0 +1,4 @@
+{"test/is_message_not_string/failing_test.clj"
+ [{:type :is-message-not-string :level :error :row 9 :col 23
+   :message "Test assertion message should be a string"}]
+ "test/is_message_not_string/passing_test.clj" []}

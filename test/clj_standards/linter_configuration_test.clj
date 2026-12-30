@@ -2,7 +2,8 @@
   "Tests of the shared clj-kondo configuration on the example corpus."
   (:require
    [babashka.fs :as fs]
-   [clj-standards.consumer-project :refer [lint with-consumer-project]]
+   [clj-standards.consumer-project :refer [lint shared-config-file
+                                            with-consumer-project]]
    [clojure.edn :as edn]
    [clojure.test :refer [deftest is testing]]))
 
@@ -22,11 +23,78 @@
   [example-dir]
   (edn/read-string (slurp (fs/file example-dir expected-file))))
 
+;;; Configured rules
+
+(defn- linter-rules
+  "Return the rules in `linters`, a clj-kondo `:linters` map.
+
+   A rule is a map of the properties that identify its findings. Linters for
+   discouraged vars and methods have one rule for each message."
+  [linters]
+  (into #{}
+        (mapcat (fn [[linter config]]
+                  (if (contains? config :level)
+                    [{:type linter :level (:level config)}]
+                    (into []
+                          (comp (filter map?)
+                                (filter :message)
+                                (map #(-> (select-keys % [:level :message])
+                                          (assoc :type linter))))
+                          (tree-seq map? vals config)))))
+        linters))
+
+(defn- configured-rules
+  "Return the rules in `config`, including those for groups of namespaces."
+  [config]
+  (into (linter-rules (:linters config))
+        (mapcat (comp linter-rules :linters))
+        (vals (:config-in-ns config))))
+
+(defn- demonstrates?
+  "Return true if `finding` has all the properties of `rule`."
+  [finding rule]
+  (= rule (select-keys finding (keys rule))))
+
+;;; Tests
+
 (deftest each-example-reports-exactly-the-expected-findings
   ;; A consumer must see each violation at its location, and must not see
   ;; findings for permitted code.
   (testing "the shared configuration"
     (doseq [example-dir (example-dirs)]
       (testing (str "reports the expected findings for " example-dir)
-        (with-consumer-project [project-dir example-dir {}]
+        (with-consumer-project [project-dir {:example-dir example-dir}]
           (is (= (expected-findings example-dir) (lint project-dir))))))))
+
+(deftest each-configured-rule-has-a-failing-example
+  ;; Without this test, a new rule could be added without an example, and
+  ;; nothing would show that the rule works.
+  (testing "the corpus"
+    (let [findings (into []
+                         (comp (map expected-findings) (mapcat vals) cat)
+                         (example-dirs))
+          rules    (configured-rules (edn/read-string (slurp shared-config-file)))]
+      (testing "has rules to demonstrate"
+        (is (seq rules)))
+      (doseq [rule rules]
+        (testing (str "has a failing example for " rule)
+          (is (some #(demonstrates? % rule) findings)))))))
+
+(deftest local-configuration-overrides-only-the-specified-rule
+  ;; README.md tells consumers that they can change one rule in their own
+  ;; configuration. The other shared rules must continue to apply.
+  (testing "a local change of level"
+    (let [local-config {:linters {:missing-docstring {:level :error}}}
+          levels       (fn [example-dir]
+                         (with-consumer-project
+                           [project-dir {:example-dir  example-dir
+                                         :local-config local-config}]
+                           (into #{}
+                                 (comp cat (map (juxt :type :level)))
+                                 (vals (lint project-dir)))))]
+      (testing "applies to the rule that it specifies"
+        (is (= #{[:missing-docstring :error]}
+               (levels "corpus/missing-docstring"))))
+      (testing "does not change another shared rule"
+        (is (= #{[:discouraged-var :warning]}
+               (levels "corpus/defmulti")))))))

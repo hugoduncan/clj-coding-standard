@@ -1,0 +1,4 @@
+{"src/redundant_declare/failing.clj"
+ [{:type :redundant-declare :level :error :row 9 :col 1
+   :message "Redundant declare: total"}]
+ "src/redundant_declare/passing.clj" []}

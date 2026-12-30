@@ -1,0 +1,4 @@
+{"src/docstring_leading_trailing_whitespace/failing.clj"
+ [{:type :docstring-leading-trailing-whitespace :level :warning :row 5 :col 3
+   :message "Docstring should not have leading or trailing whitespace."}]
+ "src/docstring_leading_trailing_whitespace/passing.clj" []}

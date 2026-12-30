@@ -1,0 +1,4 @@
+{"test/missing_test_assertion/failing_test.clj"
+ [{:type :missing-test-assertion :level :error :row 9 :col 5
+   :message "missing test assertion"}]
+ "test/missing_test_assertion/passing_test.clj" []}

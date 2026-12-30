@@ -1,0 +1,4 @@
+{"src/redefined_var/failing.clj"
+ [{:type :redefined-var :level :error :row 9 :col 1
+   :message "redefined var #'redefined-var.failing/total"}]
+ "src/redefined_var/passing.clj" []}

@@ -1,0 +1,6 @@
+{"src/docstring_no_summary/failing.clj"
+ [{:type :docstring-no-summary :level :warning :row 5 :col 3
+   :message "First line of the docstring should be a capitalized sentence ending with punctuation."}
+  {:type :docstring-no-summary :level :warning :row 11 :col 3
+   :message "First line of the docstring should be a capitalized sentence ending with punctuation."}]
+ "src/docstring_no_summary/passing.clj" []}

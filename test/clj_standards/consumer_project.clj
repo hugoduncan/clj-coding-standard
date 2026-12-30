@@ -33,20 +33,25 @@
 
    The copy has the shared configuration and `local-config` installed. Delete
    the copy when `f` returns or throws."
-  [example-dir local-config f]
-  (fs/with-temp-dir [temp-dir {}]
-    (let [project-dir (fs/path temp-dir "project")]
-      (fs/copy-tree example-dir project-dir)
-      (install! project-dir local-config)
-      (f project-dir))))
+  [{:keys [example-dir local-config]} f]
+  (let [temp-dir (fs/create-temp-dir)]
+    (try
+      (let [project-dir (fs/path temp-dir "project")]
+        (fs/copy-tree example-dir project-dir)
+        (install! project-dir local-config)
+        (f project-dir))
+      (finally
+        (fs/delete-tree temp-dir)))))
 
 (defmacro with-consumer-project
   "Evaluate `body` with `project-dir` bound to a temporary consumer project.
 
-   See `call-with-consumer-project`."
-  [[project-dir example-dir local-config] & body]
-  `(call-with-consumer-project ~example-dir ~local-config
-                               (fn [~project-dir] ~@body)))
+   `options` is a map with the keys:
+   - `:example-dir`, the example project to copy
+   - `:local-config`, optional, the project's own clj-kondo configuration"
+  {:clj-kondo/lint-as 'clojure.core/let}
+  [[project-dir options] & body]
+  `(call-with-consumer-project ~options (fn [~project-dir] ~@body)))
 
 (defn- run-clj-kondo
   "Run clj-kondo on `paths` in `project-dir` and return its findings.

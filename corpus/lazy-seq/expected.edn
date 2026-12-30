@@ -1,0 +1,4 @@
+{"src/lazy_seq/failing.clj"
+ [{:type :discouraged-var :level :warning :row 7 :col 3
+   :message "Avoid lazy sequences unless explicitly required."}]
+ "src/lazy_seq/passing.clj" []}

@@ -1,0 +1,6 @@
+{"src/shadowed_fn_param/failing.clj"
+ [{:type :unused-binding :level :warning :row 6 :col 4
+   :message "unused binding amount"}
+  {:type :shadowed-fn-param :level :error :row 6 :col 11
+   :message "Shadowed fn param: amount"}]
+ "src/shadowed_fn_param/passing.clj" []}

@@ -1,0 +1,4 @@
+{"src/defmulti/failing.clj"
+ [{:type :discouraged-var :level :warning :row 4 :col 1
+   :message "Prefer protocols to multimethods."}]
+ "src/defmulti/passing.clj" []}

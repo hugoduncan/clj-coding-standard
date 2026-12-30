@@ -1,0 +1,25 @@
+{"src/transducer_arities/failing.clj"
+ [{:type :discouraged-var :level :warning :row 7 :col 4
+   :message "Prefer the transducer arity of map."}
+  {:type :discouraged-var :level :warning :row 8 :col 4
+   :message "Prefer the transducer arity of map."}
+  {:type :discouraged-var :level :warning :row 9 :col 4
+   :message "Prefer the transducer arity of map."}
+  {:type :discouraged-var :level :warning :row 10 :col 4
+   :message "Prefer the transducer arity of map."}
+  {:type :discouraged-var :level :warning :row 11 :col 4
+   :message "Prefer the transducer arity of filter."}
+  {:type :discouraged-var :level :warning :row 12 :col 4
+   :message "Prefer the transducer arity of remove."}
+  {:type :discouraged-var :level :warning :row 13 :col 4
+   :message "Prefer the transducer arity of keep."}
+  {:type :discouraged-var :level :warning :row 14 :col 4
+   :message "Prefer the transducer arity of take."}
+  {:type :discouraged-var :level :warning :row 20 :col 8
+   :message "Prefer the transducer arity of map."}
+  {:type :discouraged-var :level :warning :row 21 :col 8
+   :message "Prefer the transducer arity of filter."}]
+ "src/transducer_arities/passing.clj" []
+ "test/transducer_arities/failing_test.clj"
+ [{:type :discouraged-var :level :warning :row 9 :col 18
+   :message "Prefer the transducer arity of map."}]}
