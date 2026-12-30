@@ -69,7 +69,7 @@ cp -R skills/clojure-coding-standards "$PROJECT/.claude/skills/"
    ```clojure
    {:deps {io.github.hugoduncan/clj-coding-standard
            {:git/url "git@github.com:hugoduncan/clj-coding-standard.git"
-            :git/sha "47931fa2a3f274613512fd65ca14fe1fbf9b32d4"}}
+            :git/sha "f82cd99fa2646d72d392ac1fc6b0a6d5aa58b335"}}
     :tasks
     {source-lint
      {:doc      "Check the comments and the length of Clojure files"
