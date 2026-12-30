@@ -68,6 +68,17 @@ call a private function.
 λscope. ∀n1 ∈ local_names(scope). ∀n2 ∈ local_names(scope). n1 ≠ n2
 ∧ ∀s1 ∈ scopes. ∀s2 ∈ scopes. ∀n1 ∈ local_names(s1). ∀n2 ∈ local_names(s2). same_symbol(n1,n2) → unambiguous_across({s1 s2}, n1)
 
+Do not give a local the name of another local that is in scope. The exception is a
+refinement: the new value comes from the old value, and no later code uses the old value:
+
+```clojure
+(defn read-report
+  "Read the report in `file`, or in the default file if `file` is nil."
+  [file]
+  (let [file (or file default-file)] ; Permitted: a refinement of file
+    (slurp file)))
+```
+
 λpipeline. sequence ∘ composed_by(transducers)
 
 Use `eduction` to build streaming pipelines.
