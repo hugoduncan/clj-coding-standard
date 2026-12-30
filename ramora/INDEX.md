@@ -1,0 +1,17 @@
+# Documentation index
+
+Start here. Then read only the documents that apply to the current question.
+
+## Documents
+
+- [Project overview](../README.md): purpose, status, installation and usage.
+- [Coding skill](../skills/clojure-coding-standards/SKILL.md): the rules of the
+  coding standard.
+- [clj-kondo configuration](../clj-kondo/clj-standards.edn): the rules that the
+  built-in linters check.
+
+## Add a document
+
+Put the document in `ramora/`, give it a descriptive name, and add a link here. Keep
+each file at or below 1,000 words. Split a longer file into a directory with the same
+base name, and make the original file an index of its sections.
