@@ -116,27 +116,22 @@ clj-kondo permits only one hook for each var. If your project has its own hook f
 `clojure.core/def`, `clojure.core/ns` or `clojure.test/deftest`, it replaces the hook of
 the standard without a warning. The hook for `deftest` does three checks.
 
-To turn off a rule, override it in your project's `.clj-kondo/config.edn`. The rules about
+To turn off a rule, override it in your project's `.clj-kondo/config.edn`. This also applies
+to the rules of the source checker, which reads the same configuration. The rules about
 sleeps, mocks and source inspection in tests are in the group `clj-standards-tests`:
 
 ```clojure
 {:config-paths ["clj-standards"]
  :linters {:missing-docstring {:level :off}
            :clj-standards/generic-test-name {:level :off}
+           :clj-standards/decorated-comment {:level :off}
            :discouraged-var {clojure.core/defmulti {:level :off}}}
  :config-in-ns
  {clj-standards-tests
   {:linters {:discouraged-var {clojure.core/with-redefs {:level :off}}}}}}
 ```
 
-To turn off a rule of the source checker, use the options of the task in `bb.edn`:
-
-```clojure
-(source-lint/run
- {:linters {:clj-standards/missing-intention-comment {:level :off}}})
-```
-
-To permit one form in clj-kondo, put an ignore comment before it and give the reason. For example, a
+To permit one form, put an ignore comment before it and give the reason. For example, a
 var alias is necessary to keep a function before other code replaces it:
 
 ```clojure
@@ -146,6 +141,26 @@ var alias is necessary to keep a function before other code replaces it:
   "Original function to report test results."
   t/report)
 ```
+
+For the source checker, a hint applies to the comments between the hint and the next form,
+and to the comments in that form:
+
+```clojure
+;; This diagram shows the layout of a record.
+#_{:clj-kondo/ignore [:clj-standards/decorated-comment]}
+;; +--------+
+;; | header |
+;; +--------+
+(def header-size
+  "Number of bytes in a header."
+  8)
+```
+
+Give the name of the linter in the hint. The source checker also obeys `:ignore`,
+`:config-in-ns`, `:ns-groups`, `:exclude-files`, and the metadata `:clj-kondo/config` and
+`:clj-kondo/ignore` of a namespace. It does not obey `:config-in-call`, or hints for only one
+language. See the
+[clj-kondo documentation](https://github.com/clj-kondo/clj-kondo/blob/master/doc/config.md).
 
 ## Development
 

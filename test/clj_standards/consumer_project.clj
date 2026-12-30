@@ -84,6 +84,19 @@
               (map #(str (fs/relativize project-dir %))))
         paths))
 
+(defn- source-findings
+  "Return the findings of the source checker for `paths` in `project-dir`.
+
+   The filenames are relative to the project, as those of clj-kondo."
+  [project-dir paths]
+  (into []
+        (map (fn [finding]
+               (update finding :filename
+                       #(str (fs/relativize project-dir %)))))
+        (source-lint/findings
+         {:paths      (mapv #(str (fs/path project-dir %)) paths)
+          :config-dir (str (fs/path project-dir ".clj-kondo"))})))
+
 (defn lint
   "Lint the `src` and `test` directories of `project-dir`.
 
@@ -94,7 +107,7 @@
    Run clj-kondo two times and use the second result. The first run stores the
    syntax that macros declare, and the second run uses it.
 
-   Add the findings of the source checker, with its default configuration.
+   Add the findings of the source checker.
 
    Return a map from the relative path of each file to a vector of its findings,
    in order of location. A file without findings has an empty vector."
@@ -107,7 +120,7 @@
         paths    (into bb-files dirs)
         no-finds (into {} (map #(vector % [])) files)]
     (run-clj-kondo project-dir paths)
-    (->> (source-lint/findings {:dir project-dir :paths dirs})
+    (->> (source-findings project-dir dirs)
          (into (run-clj-kondo project-dir paths))
          (sort-by (juxt :filename :row :col :type))
          (reduce (fn [by-file finding]

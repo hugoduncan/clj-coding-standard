@@ -53,13 +53,13 @@
         (testing "exits with the code for errors"
           (is (= 3 exit)))
         (testing "writes one line for each finding, and a summary"
-          (is (= 7 (count lines)))
+          (is (= 8 (count lines)))
           (is (= (str "test/missing_intention_comment/failing_test.clj:6:12: "
                       "error: Give the intention of the test in a comment "
                       "before its first form. "
                       "[:clj-standards/missing-intention-comment]")
                  (nth lines 3)))
-          (is (= "errors: 6, warnings: 0" (peek lines))))))))
+          (is (= "errors: 7, warnings: 0" (peek lines))))))))
 
 (deftest source-lint-without-violations-succeeds
   ;; A project that obeys the rules must pass its commit hook.
@@ -68,40 +68,117 @@
       (is (= {:exit 0 :out "errors: 0, warnings: 0\n" :err ""}
              (run-source-lint project-dir {}))))))
 
-(deftest source-lint-options-change-the-level-of-a-check
-  ;; D6 lets a project turn off each check, and D12 puts the option in the task.
-  (with-consumer-project [project-dir {:example-dir failing-example}]
-    (let [exit-at-level
-          (fn [level]
-            (:exit (run-source-lint
-                    project-dir
-                    {:linters {:clj-standards/missing-intention-comment
-                               {:level level}}})))]
-      (testing "the level :off removes the findings"
-        (is (= 0 (exit-at-level :off))))
-      (testing "the level :warning gives the exit code for warnings"
-        (is (= 2 (exit-at-level :warning)))))))
+;;; Configuration
 
-(deftest source-lint-options-turn-off-each-check-independently
-  ;; D6 lets a project turn off one check and keep the others. The example for a
-  ;; check has the same name as the check.
-  (doseq [linter (keys source-lint/default-linters)]
-    (with-consumer-project [project-dir {:example-dir (str "corpus/"
-                                                           (name linter))}]
-      (let [reported (fn [linters]
-                       (into #{}
-                             (map :type)
-                             (source-lint/findings {:dir     project-dir
-                                                    :paths   ["."]
-                                                    :linters linters})))
-            others   (dissoc source-lint/default-linters linter)]
-        (testing (str linter " reports findings by default")
-          (is (= #{linter} (reported {}))))
-        (testing (str linter " reports findings when the other checks are off")
-          (is (= #{linter} (reported (update-vals others
-                                                  (constantly {:level :off}))))))
-        (testing (str linter " reports no findings when it is off")
-          (is (= #{} (reported {linter {:level :off}}))))))))
+(defn- configured-findings
+  "Return the findings, as pairs of type and level, for a file with violations.
+
+   The file is a test with one violation of each check. The options are:
+   - `:local-config`, the clj-kondo configuration of the project
+   - `:ns-metadata`, text of the attribute map of the namespace
+   - `:hint`, text before the comment and the test"
+  [{:keys [local-config ns-metadata hint]}]
+  (with-consumer-project [project-dir {:example-dir  passing-example
+                                       :local-config local-config}]
+    (let [file (fs/file project-dir "test" "example" "word_test.clj")]
+      (fs/create-dirs (fs/parent file))
+      (spit file
+            (str "(ns example.word-test " ns-metadata
+                 " (:require [clojure.test :as t]))\n"
+                 hint
+                 "\n;; ----\n"
+                 "(t/deftest a (t/testing \"a\" (t/is (= 1 1))))\n"))
+      (into #{}
+            (map (juxt :type :level))
+            (source-lint/findings
+             {:paths      [(str file)]
+              :config-dir (str (fs/path project-dir ".clj-kondo"))})))))
+
+(def ^:private default-findings
+  "Findings of the example file when a project changes nothing."
+  #{[:clj-standards/decorated-comment :error]
+    [:clj-standards/missing-intention-comment :error]})
+
+(deftest each-clj-kondo-mechanism-disables-only-the-specified-check
+  ;; D13: an author disables a source check in the same way as a clj-kondo linter,
+  ;; and D6 requires that the other checks stay on.
+  (testing "without configuration, the file has a finding of each check"
+    (is (= default-findings (configured-findings {})))
+    (is (= (into #{} (map key) source-lint/default-linters)
+           (into #{} (map first) default-findings))))
+  (doseq [linter       (keys source-lint/default-linters)
+          :let         [off {:linters {linter {:level :off}}}]
+          [label options]
+          {":linters in the project"
+           {:local-config off}
+           ":ignore in the project"
+           {:local-config {:ignore [linter]}}
+           ":config-in-ns for the namespace"
+           {:local-config {:config-in-ns {'example.word-test off}}}
+           ":ignore in :config-in-ns"
+           {:local-config {:config-in-ns {'example.word-test {:ignore [linter]}}}}
+           "a group of namespaces by name"
+           {:local-config {:ns-groups    [{:name 'examples :pattern "^example\\."}]
+                           :config-in-ns {'examples off}}}
+           "a group of namespaces by file"
+           {:local-config {:ns-groups    [{:name             'words
+                                           :filename-pattern "word_test"}]
+                           :config-in-ns {'words off}}}
+           "configuration in the metadata of the namespace"
+           {:ns-metadata (str "{:clj-kondo/config '" (pr-str off) "}")}
+           ":clj-kondo/ignore in the metadata of the namespace"
+           {:ns-metadata (str "{:clj-kondo/ignore [" linter "]}")}
+           "a hint before the form"
+           {:hint (str "#_{:clj-kondo/ignore [" linter "]}")}}]
+    (testing (str label " disables only " linter)
+      (is (= (disj default-findings [linter :error])
+             (configured-findings options))))))
+
+(deftest clj-kondo-mechanisms-without-linter-names-disable-all-checks
+  ;; clj-kondo permits this notation, and a source check must not be different.
+  (doseq [[label options]
+          {":ignore in the project" {:local-config {:ignore true}}
+           "the metadata of the namespace"
+           {:ns-metadata "{:clj-kondo/ignore true}"}
+           "a hint before the form"  {:hint "#_:clj-kondo/ignore"}
+           ":exclude-files"          {:local-config {:exclude-files "word_test"}}}]
+    (testing (str label " disables all checks")
+      (is (= #{} (configured-findings options))))))
+
+(deftest configuration-for-a-namespace-has-priority-over-the-project
+  ;; A project can turn off a check, and then correct one namespace at a time.
+  (testing "a level for a namespace replaces the level of the project"
+    (let [at-level (fn [level]
+                     {:linters {:clj-standards/decorated-comment {:level level}}})]
+      (is (= (conj (disj default-findings
+                         [:clj-standards/decorated-comment :error])
+                   [:clj-standards/decorated-comment :warning])
+             (configured-findings
+              {:local-config (assoc (at-level :off)
+                                    :config-in-ns
+                                    {'example.word-test (at-level :warning)})}))))))
+
+(deftest configuration-for-another-namespace-has-no-effect
+  ;; An opt-out must stay as narrow as its author wrote it.
+  (testing "configuration of a different namespace and group changes nothing"
+    (is (= default-findings
+           (configured-findings
+            {:local-config {:ns-groups    [{:name 'others :pattern "^other"}]
+                            :config-in-ns {'other.word-test {:ignore true}
+                                           'others          {:ignore true}}}})))))
+
+(deftest source-lint-exit-code-obeys-the-configured-level
+  ;; D6 uses the exit code to stop a commit.
+  (doseq [[level exit-code] {:off 0 :info 0 :warning 2 :error 3}]
+    (testing (str "the level " level " gives the exit code " exit-code)
+      (with-consumer-project
+        [project-dir {:example-dir  failing-example
+                      :local-config {:linters
+                                     {:clj-standards/missing-intention-comment
+                                      {:level level}}}}]
+        (is (= exit-code (:exit (run-source-lint project-dir {}))))))))
+
+;;; Input
 
 (deftest source-lint-examines-only-the-selected-paths
   ;; A person can examine one file, and a project can have other directories.
@@ -111,8 +188,14 @@
       (testing "paths on the command line replace the default paths"
         (is (= "errors: 1, warnings: 0"
                (summary (run-source-lint project-dir {} script)))))
+      (testing "the notation of a path does not change the findings"
+        (doseq [paths [["."] ["./test"] ["test/"] ["test/../test"]
+                       ["test" "./test" script]]]
+          (testing (str "for " paths)
+            (is (= (:out (run-source-lint project-dir {}))
+                   (:out (apply run-source-lint project-dir {} paths)))))))
       (testing "a path can be absolute, for a tool that gives such paths"
-        (is (= "errors: 6, warnings: 0"
+        (is (= "errors: 7, warnings: 0"
                (summary (run-source-lint project-dir {}
                                          (str (fs/path project-dir "test")))))))
       (testing "the option :default-paths replaces the built-in paths"

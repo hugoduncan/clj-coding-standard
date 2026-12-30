@@ -5,15 +5,18 @@
    resolve symbols. The checks then read the comments with rewrite-clj."
   (:require
    [babashka.fs :as fs]
-   [babashka.process :as process]
+   [babashka.pods :as pods]
+   [clj-standards.source-lint.configuration :as configuration]
    [clj-standards.source-lint.decorated-comment :as decorated-comment]
+   [clj-standards.source-lint.ignore-hint :as ignore-hint]
    [clj-standards.source-lint.intention-comment :as intention-comment]
-   [clojure.edn :as edn]
    [clojure.string :as str]
    [rewrite-clj.parser :as parser]))
 
 (def default-linters
-  "Default configuration of each check, in the shape of a clj-kondo `:linters` map."
+  "Default configuration of each check, in the shape of a clj-kondo `:linters` map.
+
+   A project changes it in its clj-kondo configuration."
   {:clj-standards/decorated-comment         {:level :error}
    :clj-standards/missing-intention-comment {:level :error}})
 
@@ -23,54 +26,61 @@
 
 ;;; Analysis
 
-(defn- path-in
-  "Return `path`, which is relative to `dir` or absolute."
-  [dir path]
-  (if (fs/absolute? path)
-    (fs/path path)
-    (fs/path dir path)))
+(def ^:private pod
+  "The clj-kondo command as a Babashka pod, which starts at the first use.
+
+   The pod returns the configuration that clj-kondo used. The command cannot."
+  (delay (pods/load-pod "clj-kondo")))
 
 (defn- source-file?
   "Return true if `filename` is the name of a Clojure or Babashka file."
   [filename]
   (contains? #{"clj" "cljc" "bb"} (fs/extension filename)))
 
+(defn- normalized
+  "Return `path` as a string that is the same for each notation of the path.
+
+   clj-kondo and Babashka can give different names to a file, such as `./a.clj` and
+   `a.clj`. Without this, the checker would not find the definitions of a file."
+  [path]
+  (str (fs/normalize path)))
+
+(defn- by-filename
+  "Return `items`, findings or definitions, in a map by their normalized filename."
+  [items]
+  (group-by :filename
+            (eduction (map #(update % :filename normalized)) items)))
+
 (defn- source-files
-  "Return the source files that `paths` contain, relative to `dir`."
-  [dir paths]
+  "Return the normalized names of the source files that `paths` contain."
+  [paths]
   (into []
-        (comp (mapcat (fn [path]
-                        (let [root (path-in dir path)]
-                          (if (fs/directory? root)
-                            (eduction
-                             (map #(str (fs/path path (fs/relativize root %))))
-                             (fs/glob root "**.{clj,cljc,bb}"))
-                            [path]))))
-              (filter #(and (source-file? %) (fs/exists? (path-in dir %))))
+        (comp (mapcat #(if (fs/directory? %)
+                         (fs/glob % "**.{clj,cljc,bb}")
+                         [%]))
+              (filter #(and (source-file? %) (fs/exists? %)))
+              (map normalized)
               (distinct))
         paths))
 
 (defn- analyse
-  "Return the `:findings` and the `:analysis` of clj-kondo for `paths` in `dir`.
+  "Return the `:findings`, `:analysis` and `:config` of clj-kondo for `paths`.
 
-   `files` are the source files that the paths contain.
-
-   Throw ExceptionInfo if clj-kondo cannot complete."
-  [dir paths files]
-  (let [{:keys [exit out err]}
-        (apply process/shell
-               {:dir (str dir) :out :string :err :string :continue true}
-               "clj-kondo" "--repro"
-               "--config" (pr-str {:output   {:format :edn}
-                                   :analysis {:var-definitions true}})
-               ;; clj-kondo does not examine `.bb` files in directories, and
-               ;; skips a file that comes after its directory.
-               "--lint" (into (filterv #(= "bb" (fs/extension %)) files)
-                              paths))]
-    ;; clj-kondo exits with 2 for warnings and with 3 for errors.
-    (if (contains? #{0 2 3} exit)
-      (edn/read-string out)
-      (throw (ex-info (str "clj-kondo failed: " err) {:exit exit :out out})))))
+   `files` are the source files that the paths contain. `config-dir` is the
+   directory with the configuration, or nil to let clj-kondo find it."
+  [paths files config-dir]
+  (pods/invoke
+   (:pod/id @pod)
+   'pod.borkdude.clj-kondo/run!
+   [(cond-> {;; clj-kondo does not examine `.bb` files in directories, and skips
+             ;; a file that comes after its directory.
+             :lint   (into (filterv #(= "bb" (fs/extension %)) files) paths)
+             :repro  true
+             :config {:analysis
+                      {:var-definitions       true
+                       :namespace-definitions {:meta [:clj-kondo/config
+                                                      :clj-kondo/ignore]}}}}
+      config-dir (assoc :config-dir config-dir))]))
 
 (defn- unreadable?
   "Return true if `finding` shows that clj-kondo could not read a source file."
@@ -80,34 +90,46 @@
     :syntax (source-file? filename)
     false))
 
-(defn- test-definitions
-  "Return the definitions of tests in `analysis`.
+(defn- test-definition?
+  "Return true if `definition` defines a test.
 
    For a test in a `.cljc` file, the analysis also has a ClojureScript definition,
    which has a different `:defined-by->lint-as`."
-  [analysis]
-  (into []
-        (filter #(contains? '#{clojure.test/deftest clojure.test/deftest-}
-                            (:defined-by->lint-as %)))
-        (:var-definitions analysis)))
+  [definition]
+  (contains? '#{clojure.test/deftest clojure.test/deftest-}
+             (:defined-by->lint-as definition)))
 
 ;;; Findings
 
-(defn- check-file
-  "Return the findings for the file `filename` in `dir`.
+(defn- namespace-at
+  "Return the definition in `namespaces` of the namespace that contains `row`.
 
-   `tests` are the definitions of the tests in the file."
-  [dir filename tests]
-  (let [root (parser/parse-string-all (slurp (fs/file (path-in dir filename))))]
+   `namespaces` are the definitions in one file, in order of location. The first
+   namespace also contains the comments above it."
+  [namespaces row]
+  (or (peek (into [] (take-while #(<= (:row %) row)) namespaces))
+      (first namespaces)))
+
+(defn- check-file
+  "Return the findings for the file `filename`, with the levels from `config`.
+
+   `tests` and `namespaces` are the definitions in the file."
+  [config filename tests namespaces]
+  (let [root       (parser/parse-string-all (slurp filename))
+        file-hints (ignore-hint/hints root)
+        level      (fn [{:keys [row] :as finding}]
+                     (configuration/level default-linters
+                                          config
+                                          (or (namespace-at namespaces row)
+                                              {:filename filename})
+                                          (:type finding)))]
     (into []
-          (comp cat (map #(assoc % :filename filename)))
+          (comp cat
+                (remove #(ignore-hint/ignored? file-hints %))
+                (map #(assoc % :filename filename :level (level %)))
+                (remove #(= :off (:level %))))
           [(decorated-comment/findings root)
            (intention-comment/findings root tests)])))
-
-(defn- with-level
-  "Add the level that `linters` gives to `finding`."
-  [linters finding]
-  (assoc finding :level (get-in linters [(:type finding) :level])))
 
 (defn findings
   "Return the findings for `:paths`, in order of location.
@@ -118,21 +140,22 @@
 
    The options are:
    - `:paths`, the files and directories to check
-   - `:dir`, optional, the directory that contains the paths
-   - `:linters`, optional, changes to `default-linters`"
-  [{:keys [dir paths linters] :or {dir "."}}]
-  (let [files       (source-files dir paths)
-        analysed    (analyse dir paths files)
-        tests       (group-by :filename (test-definitions (:analysis analysed)))
-        unreadable  (into [] (filter unreadable?) (:findings analysed))
-        skip-file?  (into #{} (map :filename) unreadable)
-        all-linters (merge default-linters linters)]
+   - `:config-dir`, optional, the directory with the clj-kondo configuration. If
+     absent, clj-kondo finds the directory `.clj-kondo` of the project"
+  [{:keys [paths config-dir]}]
+  (let [files      (source-files paths)
+        {:keys [analysis config] :as analysed} (analyse paths files config-dir)
+        tests      (by-filename (eduction (filter test-definition?)
+                                          (:var-definitions analysis)))
+        namespaces (by-filename (sort-by :row (:namespace-definitions analysis)))
+        unreadable (by-filename (eduction (filter unreadable?)
+                                          (:findings analysed)))]
     (->> files
-         (into unreadable
-               (comp (remove skip-file?)
-                     (mapcat #(check-file dir % (get tests %)))
-                     (map #(with-level all-linters %))
-                     (remove #(= :off (:level %)))))
+         (into (into [] cat (vals unreadable))
+               (comp (remove #(contains? unreadable %))
+                     (remove #(configuration/excluded-file? config %))
+                     (mapcat #(check-file config %
+                                          (get tests %) (get namespaces %)))))
          (sort-by (juxt :filename :row :col :type)))))
 
 ;;; Task
@@ -155,8 +178,8 @@
 
 (defn- check-paths
   "Write the findings for `paths` and a summary, and return the exit code."
-  [paths linters]
-  (let [found  (findings {:paths paths :linters linters})
+  [paths]
+  (let [found  (findings {:paths paths})
         counts (frequencies (eduction (map :level) found))]
     (run! (comp println finding-line) found)
     (println (str "errors: " (:error counts 0)
@@ -165,7 +188,7 @@
 
 (defn- run-task
   "Check the paths in `args`, or the default paths, and return the exit code."
-  [args {:keys [default-paths linters] :or {default-paths built-in-paths}}]
+  [args {:keys [default-paths] :or {default-paths built-in-paths}}]
   (let [option (some #(when (str/starts-with? % "-") %) args)
         paths  (or (seq args) (seq (eduction (filter fs/exists?) default-paths)))]
     (cond
@@ -174,7 +197,7 @@
                     1)
       (nil? paths) (do (println "No paths to check.")
                        0)
-      :else       (check-paths paths linters))))
+      :else       (check-paths paths))))
 
 (defn run
   "Check source files as a Babashka task, and exit.
@@ -182,10 +205,11 @@
    The arguments on the command line are paths, which replace the default paths.
    Exit with 0 if there are no findings, 2 for warnings and 3 for errors.
 
-   The options are:
-   - `:default-paths`, the paths to check, `[\"src\" \"test\"]` if absent. Ignore
-     the paths that do not exist
-   - `:linters`, changes to `default-linters`"
+   The clj-kondo configuration and ignore hints of the project also apply to the
+   linters of this checker.
+
+   The option is `:default-paths`, the paths to check, `[\"src\" \"test\"]` if
+   absent. Ignore the paths that do not exist."
   ([] (run {}))
   ([options]
    (System/exit (run-task *command-line-args* options))))

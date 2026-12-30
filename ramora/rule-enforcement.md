@@ -24,8 +24,8 @@ Use the first tool that has the necessary information:
 4. **Source:** `source-lint`, for a rule about comments or layout. It reads the source with
    rewrite-clj.
 
-A var can have only one hook. If a project has its own hook for the same var, that hook
-replaces the shared hook without a warning.
+A var can have only one hook. A hook of a project replaces the shared hook without a
+warning.
 
 ## Function structure
 

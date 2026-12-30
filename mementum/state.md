@@ -15,7 +15,8 @@ A coding standard for Clojure and Babashka, with tools to help enforce it. See t
   [clj-kondo configuration](../clj-kondo/clj-standards/config.edn) exist.
 - The [source checker](../src/clj_standards/source_lint.clj), `source-lint`, checks the
   rules about comments that clj-kondo cannot see. It is a Babashka library. It checks
-  for intention comments in tests, and for decorated comments.
+  for intention comments in tests, and for decorated comments. It obeys the configuration
+  and the ignore hints of clj-kondo, which it uses as a Babashka pod.
 - Tests lint the examples in `corpus/` with both tools. See the
   [rule corpus](../ramora/rule-corpus.md) document.
 - Custom checks exist for namespace docstrings, var aliases, and the names, docstrings and

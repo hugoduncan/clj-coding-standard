@@ -13,4 +13,7 @@
    :message "Give the intention of the test in a comment before its first form."}
   {:type :clj-standards/missing-intention-comment :level :error :row 16 :col 19
    :message "Give the intention of the test in a comment before its first form."}]
+ "test/missing_intention_comment/ignored_test.clj"
+ [{:type :clj-standards/missing-intention-comment :level :error :row 12 :col 10
+   :message "Give the intention of the test in a comment before its first form."}]
  "test/missing_intention_comment/passing_test.clj" []}

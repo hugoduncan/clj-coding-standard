@@ -20,6 +20,11 @@
   :clj-standards/test-docstring {:level :error}
   :clj-standards/missing-testing {:level :error}
 
+  ;; The source checker applies the hints for these linters.
+  :redundant-ignore
+  {:exclude [:clj-standards/decorated-comment
+             :clj-standards/missing-intention-comment]}
+
   :discouraged-var
   {clojure.test/use-fixtures
    {:level :error

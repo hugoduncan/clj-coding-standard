@@ -1,6 +1,7 @@
 (ns clj-standards.source-lint.decorated-comment
   "Check that comments do not use decoration to separate sections."
   (:require
+   [clj-standards.source-lint.nodes :as nodes]
    [rewrite-clj.node :as node]))
 
 (def ^:private decoration
@@ -31,4 +32,4 @@
                             :type :clj-standards/decorated-comment
                             :message (str "Separate sections with a ;;; heading, "
                                           "without decoration.")))))
-        (tree-seq node/inner? node/children root)))
+        (nodes/all-nodes root)))

@@ -1,0 +1,28 @@
+(ns decorated-comment.ignored
+  "Examples of hints that permit decorated comments.")
+
+#_{:clj-kondo/ignore [:clj-standards/decorated-comment]}
+;; The hint applies to the comments before the next form, and in the form.
+;; +------+     +------+
+;; | text | --> | word |
+;; ---------------------
+(defn first-word
+  "Return the first word of `text`."
+  [text]
+  ;; -------------
+  (re-find #"\w+" text))
+
+;; ---------------- The hint does not apply after the form.
+(defn last-word
+  "Return the last word of `text`."
+  [text]
+  #_{:clj-kondo/ignore [:clj-standards/missing-intention-comment]}
+  ;; ---- The hint is for a different linter.
+  (re-find #"\w+$" text))
+
+;; ---------------- The hint does not apply to comments before it.
+#_{:clj-kondo/ignore [:clj-standards/decorated-comment]}
+(defn word-count
+  "Return the number of words in `text`."
+  [text]
+  (count (re-seq #"\w+" text)))
