@@ -16,8 +16,9 @@ A coding standard for Clojure and Babashka, with tools to help enforce it. See t
 - Tests lint the examples in `corpus/` with the clj-kondo configuration. See the
   [rule corpus](../ramora/rule-corpus.md) document.
 - Custom checks are planned but do not exist.
+- The GitHub repository is `hugoduncan/clj-coding-standard`. It is private.
 - The [CI workflow](../ramora/continuous-integration.md) runs `bb pre-commit`. It passes
-  locally with act, but it has not run on GitHub.
+  on GitHub and locally with act.
 - The coding skill contains only language-level rules, as requirement R1 specifies. The
   rule for macros is the one exception.
 - The tests need clj-kondo 2026.05.25 or later on the `PATH`.
