@@ -58,6 +58,19 @@ use educe to build streaming pipelines
 
 Keep names unique - do not overload names, especially clojure.core names.
 
+### Simplicity
+- Write each function so that a reader can understand it from its local source
+- Keep computation and flow control in separate functions
+
+### Consistency
+
+Within a project:
+
+- **Argument order**: Put the same arguments in the same order in each function
+- **Data shapes**: Use the same shape for the same kind of data
+- **Idioms**: Use the same idiom for the same operation
+- **Names**: Use the same name for the same concept
+
 ## Testing Standards
 
 ### Test Organization
