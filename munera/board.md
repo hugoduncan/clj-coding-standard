@@ -1,13 +1,5 @@
 # Task board
 
-## Scope
+## Backlog
 
-## Requirements drafted
-
-## Designed
-
-## Planned
-
-## In progress
-
-## In review
+## In Progress
