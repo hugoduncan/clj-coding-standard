@@ -25,6 +25,12 @@
   [example-dir]
   (edn/read-string (slurp (fs/file example-dir expected-file))))
 
+(defn- lint-example
+  "Return the findings in a copy of `example-dir`, by relative file path."
+  [example-dir]
+  (with-consumer-project [project-dir {:example-dir example-dir}]
+    (lint project-dir)))
+
 ;;; Configured rules
 
 (defn- linter-rules
@@ -72,16 +78,14 @@
   ;; A consumer must see each violation at its location, and must not see
   ;; findings for permitted code.
   (testing "the standard"
-    (doseq [example-dir (example-dirs)]
-      (with-consumer-project [project-dir {:example-dir example-dir}]
-        (let [expected (expected-findings example-dir)
-              actual   (lint project-dir)]
-          (testing (str "has expected findings for each file of " example-dir)
-            (is (= (set (keys expected)) (set (keys actual)))))
-          ;; Compare one file at a time, so that a failure shows only that file.
-          (doseq [[path file-findings] expected]
-            (testing (str "reports the expected findings for " example-dir "/" path)
-              (is (= file-findings (get actual path))))))))))
+    (doseq [[example-dir actual] (pmap (juxt identity lint-example) (example-dirs))
+            :let                 [expected (expected-findings example-dir)]]
+      (testing (str "has expected findings for each file of " example-dir)
+        (is (= (set (keys expected)) (set (keys actual)))))
+      ;; Compare one file at a time, so that a failure shows only that file.
+      (doseq [[path file-findings] expected]
+        (testing (str "reports the expected findings for " example-dir "/" path)
+          (is (= file-findings (get actual path))))))))
 
 (deftest each-configured-rule-has-a-failing-example
   ;; Without this test, a new rule could be added without an example, and
