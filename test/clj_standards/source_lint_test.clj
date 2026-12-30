@@ -588,6 +588,22 @@
   (str "(ns broken)\n(def a "
        (str/join (repeat depth "(inc ")) "0" (str/join (repeat depth ")")) ")\n"))
 
+;; The depth that causes a stack overflow depends on the computer, from 300 calls on macOS
+;; to more than 4,000 on Linux. Thus use a depth that is too large for all computers.
+(def ^:private too-deep
+  "Number of nested calls that no tool can read."
+  100000)
+
+(def ^:private deep-hook
+  "Text of a clj-kondo hook that makes only clj-kondo fail, on a file that is not deep."
+  (pr-str '(ns hooks.deep (:require [clj-kondo.hooks-api :as api]))
+          (list 'defn 'expand '[_]
+                {:node (list 'reduce
+                             '(fn [node _]
+                                (api/list-node [(api/token-node 'inc) node]))
+                             '(api/token-node 0)
+                             (list 'range too-deep))})))
+
 (deftest unreadable-file-does-not-hide-the-findings-of-other-files
   ;; The checker must report each file that it or clj-kondo cannot read, at any level
   ;; of `:syntax`, because the file has no complete check.
@@ -603,14 +619,19 @@
            ["a hint that the checker cannot read" :off
             "#_{:clj-kondo/ignore [{:a}]}\n(ns broken)\n" [0 0]]
            ["nested forms that only clj-kondo cannot read" :error
-            (nested-calls 900) [0 0]]
-           ["nested forms that no tool can read" :error (nested-calls 4000) [0 0]]]]
+            "(ns broken)\n(declare deep)\n(deep)" [0 0]]
+           ["nested forms that no tool can read" :error
+            (nested-calls too-deep) [0 0]]]]
     (testing label
       (with-consumer-project [project-dir {:example-dir  example-dir
-                                           :local-config {:linters
-                                                          {:syntax {:level level}}}}]
-        (write-files! project-dir {"src/broken.clj" content
-                                   "src/valid.clj"  uncommented-test})
+                                           :local-config
+                                           {:linters {:syntax {:level level}}
+                                            :hooks   {:analyze-call
+                                                      {'broken/deep
+                                                       'hooks.deep/expand}}}}]
+        (write-files! project-dir {".clj-kondo/hooks/deep.clj" deep-hook
+                                   "src/broken.clj"            content
+                                   "src/valid.clj"             uncommented-test})
         (let [{broken "src/broken.clj" valid "src/valid.clj"}
               (group-by :filename (source-findings project-dir ["src"]))]
           (testing "gives an error for the file"
