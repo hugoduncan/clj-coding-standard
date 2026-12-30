@@ -8,7 +8,7 @@ The [index](../rule-enforcement.md) gives the meaning of each status.
 | Rule | Status | Check, or reason |
 | --- | --- | --- |
 | Docstring before the arguments | Checked | `:misplaced-docstring`. It does not examine `defmacro` |
-| 800 lines or fewer in a file | None | Use `file-lengths --fail-above 800` of `bb-task-lib` |
+| 800 lines or fewer in a file | Checked | `:clj-standards/long-file`, in `source-lint` |
 | No lazy sequences | Partial | `:discouraged-var` finds `lazy-seq` and 17 functions. Configuration can add others, such as `for` and `concat` |
 
 ## Language constructs

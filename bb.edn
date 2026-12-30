@@ -43,7 +43,7 @@
    :task (shell "pre-commit" "run" "--all-files")}
 
   source-lint
-  {:doc      "Check the comments in our own code with the source checker"
+  {:doc      "Check our own code with the source checker"
    :requires ([clj-standards.source-lint :as source-lint])
    :task     (source-lint/run)}
 

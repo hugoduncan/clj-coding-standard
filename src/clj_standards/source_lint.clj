@@ -1,8 +1,8 @@
 (ns clj-standards.source-lint
-  "Check the rules that clj-kondo cannot check, because they are about comments.
+  "Check the rules that clj-kondo cannot check, about comments and whole files.
 
    clj-kondo gives the locations of the forms, so that this checker does not
-   resolve symbols. The checks then read the comments with rewrite-clj."
+   resolve symbols. The checks then read the source with rewrite-clj."
   (:require
    [babashka.fs :as fs]
    [babashka.pods :as pods]
@@ -10,6 +10,7 @@
    [clj-standards.source-lint.decorated-comment :as decorated-comment]
    [clj-standards.source-lint.ignore-hint :as ignore-hint]
    [clj-standards.source-lint.intention-comment :as intention-comment]
+   [clj-standards.source-lint.long-file :as long-file]
    [clojure.string :as str]
    [rewrite-clj.parser :as parser]))
 
@@ -18,6 +19,7 @@
 
    A project changes it in its clj-kondo configuration."
   {:clj-standards/decorated-comment         {:level :error}
+   :clj-standards/long-file                 {:level :error}
    :clj-standards/missing-intention-comment {:level :error}})
 
 (def ^:private built-in-paths
@@ -115,7 +117,8 @@
 
    `tests` and `namespaces` are the definitions in the file."
   [config filename tests namespaces]
-  (let [root       (parser/parse-string-all (slurp filename))
+  (let [content    (slurp filename)
+        root       (parser/parse-string-all content)
         file-hints (ignore-hint/hints root)
         level      (fn [{:keys [row] :as finding}]
                      (configuration/level default-linters
@@ -129,7 +132,8 @@
                 (map #(assoc % :filename filename :level (level %)))
                 (remove #(= :off (:level %))))
           [(decorated-comment/findings root)
-           (intention-comment/findings root tests)])))
+           (intention-comment/findings root tests)
+           (long-file/findings root content)])))
 
 (defn findings
   "Return the findings for `:paths`, in order of location.

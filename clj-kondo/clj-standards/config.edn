@@ -24,6 +24,7 @@
   ;; The source checker applies the hints for these linters.
   :redundant-ignore
   {:exclude [:clj-standards/decorated-comment
+             :clj-standards/long-file
              :clj-standards/missing-intention-comment]}
 
   :discouraged-var

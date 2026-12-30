@@ -73,21 +73,23 @@
 (defn- configured-findings
   "Return the findings, as pairs of type and level, for a file with violations.
 
-   The file is a test with one violation of each check. The options are:
+   The file is a long test with one violation of each check. The options are:
    - `:local-config`, the clj-kondo configuration of the project
    - `:ns-metadata`, text of the attribute map of the namespace
-   - `:hint`, text before the comment and the test"
+   - `:hint`, text before the namespace, and before the comment and the test"
   [{:keys [local-config ns-metadata hint]}]
   (with-consumer-project [project-dir {:example-dir  passing-example
                                        :local-config local-config}]
     (let [file (fs/file project-dir "test" "example" "word_test.clj")]
       (fs/create-dirs (fs/parent file))
       (spit file
-            (str "(ns example.word-test " ns-metadata
+            (str hint
+                 "\n(ns example.word-test " ns-metadata
                  " (:require [clojure.test :as t]))\n"
                  hint
                  "\n;; ----\n"
-                 "(t/deftest a (t/testing \"a\" (t/is (= 1 1))))\n"))
+                 "(t/deftest a (t/testing \"a\" (t/is (= 1 1))))\n"
+                 (str/join (repeat 800 "\n"))))
       (into #{}
             (map (juxt :type :level))
             (source-lint/findings
@@ -97,6 +99,7 @@
 (def ^:private default-findings
   "Findings of the example file when a project changes nothing."
   #{[:clj-standards/decorated-comment :error]
+    [:clj-standards/long-file :error]
     [:clj-standards/missing-intention-comment :error]})
 
 (deftest each-clj-kondo-mechanism-disables-only-the-specified-check
@@ -177,6 +180,67 @@
                                      {:clj-standards/missing-intention-comment
                                       {:level level}}}}]
         (is (= exit-code (:exit (run-source-lint project-dir {}))))))))
+
+;;; Long files
+
+(defn- long-file-locations
+  "Return the `[row col]` of each long-file finding in a file with `content`.
+
+   `filename` is the name of the file, and `local-config` is the clj-kondo
+   configuration of the project."
+  [filename content local-config]
+  (with-consumer-project [project-dir {:example-dir  passing-example
+                                       :local-config local-config}]
+    (let [file (fs/file project-dir "src" filename)]
+      (spit file content)
+      (into []
+            (comp (filter #(= :clj-standards/long-file (:type %)))
+                  (map (juxt :row :col)))
+            (source-lint/findings
+             {:paths      [(str file)]
+              :config-dir (str (fs/path project-dir ".clj-kondo"))})))))
+
+(def ^:private blank-lines
+  "Text that makes each file longer than the limit."
+  (str/join (repeat 800 "\n")))
+
+(deftest long-file-finding-is-at-the-first-form
+  ;; The location controls which hints apply. A hint for one form must not permit
+  ;; a long file, and a script without a namespace must also have a location.
+  (doseq [[label expected filename content]
+          [["the ns form after a comment" [[2 1]] "a.clj"
+            (str ";; Licence\n(ns a)" blank-lines)]
+           ["the first form of a script" [[3 1]] "a.bb"
+            (str "#!/usr/bin/env bb\n\n(println 1)" blank-lines)]
+           ["the first line without forms" [[1 1]] "a.clj"
+            (str ";; Empty\n" blank-lines)]
+           ["the ns form, if the last line has no newline" [[1 1]] "a.clj"
+            (str "(ns a)" blank-lines ";; End")]
+           ["the ns form, despite a hint for the last form" [[1 1]] "a.clj"
+            (str "(ns a)" blank-lines "#_:clj-kondo/ignore\n(def b 1)")]]]
+    (testing (str "a long file has one finding at " label)
+      (is (= expected (long-file-locations filename content {}))))))
+
+(deftest long-file-permits-an-excluded-file
+  ;; Some files cannot be split, such as generated data. The author needs an
+  ;; opt-out for one file or a group of files.
+  (doseq [[label filename content local-config]
+          [["a hint before the ns form" "a.clj"
+            (str ";; Data\n#_{:clj-kondo/ignore [:clj-standards/long-file]}\n(ns a)"
+                 blank-lines)
+            {}]
+           ["a hint before the first form of a script" "a.bb"
+            (str "#!/usr/bin/env bb\n"
+                 "#_{:clj-kondo/ignore [:clj-standards/long-file]}\n(println 1)"
+                 blank-lines)
+            {}]
+           ["a group by file, for a script without a namespace" "a.bb"
+            (str "(println 1)" blank-lines)
+            {:ns-groups    [{:name 'long-files :filename-pattern "src/a\\.bb$"}]
+             :config-in-ns {'long-files
+                            {:linters {:clj-standards/long-file {:level :off}}}}}]]]
+    (testing (str label " permits a long file")
+      (is (= [] (long-file-locations filename content local-config))))))
 
 ;;; Input
 

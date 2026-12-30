@@ -16,7 +16,7 @@ a tool can find.
 - The [clj-kondo configuration](clj-kondo/clj-standards/config.edn) checks the rules
   that the built-in linters can express. Hooks in the same directory check other rules.
 - The [source checker](src/clj_standards/source_lint.clj), `source-lint`, checks the rules
-  about comments, which clj-kondo cannot see.
+  that clj-kondo cannot check, about comments and the length of files.
 
 Design choices and exceptions still need a reviewer.
 
@@ -25,7 +25,8 @@ Design choices and exceptions still need a reviewer.
 Provisional. The rules, file locations and configuration can change without
 notice. There are no releases. Custom checks exist for var aliases, the
 docstrings of namespaces and protocol methods, and the names, docstrings, descriptions and
-intention comments of tests. Another check finds decorated comments. More are planned.
+intention comments of tests. Other checks find decorated comments and long files. More are
+planned.
 
 ## Installation
 
@@ -71,7 +72,7 @@ cp -R skills/clojure-coding-standards "$PROJECT/.claude/skills/"
             :git/sha "6ce12ecd1b98650e77a5bd5a46b4e47931cb9778"}}
     :tasks
     {source-lint
-     {:doc      "Check the comments in Clojure code"
+     {:doc      "Check the comments and the length of Clojure files"
       :requires ([clj-standards.source-lint :as source-lint])
       :task     (source-lint/run)}}}
    ```
@@ -128,9 +129,13 @@ bb source-lint
 bb source-lint test/my_project/core_test.clj
 ```
 
-It reports each test that does not have a comment between its name and its first form, and
-each comment that uses decoration, such as `;; -----` or `;;;;`, to separate sections. To
-examine other paths by default, use the option `:default-paths` of `source-lint/run`.
+It reports these problems:
+
+- a test that does not have a comment between its name and its first form
+- a comment that uses decoration, such as `;; -----` or `;;;;`, to separate sections
+- a file with more than 800 lines, including comments and blank lines
+
+To examine other paths by default, use the option `:default-paths` of `source-lint/run`.
 
 The skill tells authors to declare the syntax of macros for clj-kondo. The
 `:clj-kondo/macroexpand-hook` declaration needs clj-kondo 2026.05.25 or later. Older
@@ -186,6 +191,25 @@ and to the comments in that form:
 (def header-size
   "Number of bytes in a header."
   8)
+```
+
+To permit one long file, put the hint before its first form, which is usually `ns`:
+
+```clojure
+;; A program generates this table, so do not split it.
+#_{:clj-kondo/ignore [:clj-standards/long-file]}
+(ns my-project.unicode-table
+  "Properties of Unicode characters.")
+```
+
+To permit a group of long files, select them by name in `.clj-kondo/config.edn`:
+
+```clojure
+{:config-paths ["clj-standards"]
+ :ns-groups [{:name long-files
+              :filename-pattern "src/my_project/generated/.*"}]
+ :config-in-ns
+ {long-files {:linters {:clj-standards/long-file {:level :off}}}}}
 ```
 
 Give the name of the linter in the hint. The source checker also obeys `:ignore`,

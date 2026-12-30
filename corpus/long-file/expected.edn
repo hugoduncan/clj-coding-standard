@@ -1,0 +1,4 @@
+{"src/long_file/failing.clj"
+ [{:type :clj-standards/long-file :level :error :row 1 :col 1
+   :message "Split the file, because it has 801 lines and the limit is 800."}]
+ "src/long_file/passing.clj" []}

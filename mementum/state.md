@@ -14,8 +14,8 @@ A coding standard for Clojure and Babashka, with tools to help enforce it. See t
 - The [coding skill](../skills/clojure-coding-standards/SKILL.md) and the
   [clj-kondo configuration](../clj-kondo/clj-standards/config.edn) exist.
 - The [source checker](../src/clj_standards/source_lint.clj), `source-lint`, checks the
-  rules about comments that clj-kondo cannot see. It is a Babashka library. It checks
-  for intention comments in tests, and for decorated comments. It obeys the configuration
+  rules that clj-kondo cannot check. It is a Babashka library. It checks for intention
+  comments in tests, for decorated comments, and for files with more than 800 lines. It obeys the configuration
   and the ignore hints of clj-kondo, which it uses as a Babashka pod.
 - Tests lint the examples in `corpus/` with both tools. See the
   [rule corpus](../ramora/rule-corpus.md) document.
@@ -54,7 +54,7 @@ bb pre-commit      # run the commit hooks on all tracked files
 bb act push -l     # list the CI jobs
 bb link-lint       # check the links in documents
 bb code-lint       # lint our own code with the shared configuration
-bb source-lint     # check the comments in our own code
+bb source-lint     # check our own code with the source checker
 bb cljdev check    # reload changes and run the related tests in a REPL
 bb code-format fix # correct the format of our own code
 bb outdated        # report outdated dependencies
