@@ -1,0 +1,1 @@
+{:lint-as {clj-standards.consumer-project/with-consumer-project clojure.core/let}}

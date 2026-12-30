@@ -12,6 +12,11 @@
    :extra-deps {cljdev/cljdev {:local/root "../../clj-dev-loop/clj-dev-loop-master/projects/cljdev"}}
    :task       cljdev.cli.main/-main}
 
+  code-lint
+  {:doc      "Lint our own code with clj-kondo and the shared configuration"
+   :requires ([hugoduncan.bb-task-lib.clj-kondo :as clj-kondo])
+   :task     (clj-kondo/run {:default-paths ["clj-kondo" "test" "bb.edn"]})}
+
   install-hooks
   {:doc  "Install the git commit hooks"
    :task (shell "pre-commit" "install")}

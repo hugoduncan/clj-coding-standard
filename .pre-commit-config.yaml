@@ -6,6 +6,8 @@ repos:
       - id: check-merge-conflict
       - id: check-yaml
       - id: end-of-file-fixer
+        # clj-kondo writes these files without a newline at the end.
+        exclude: ^\.clj-kondo/inline-configs/
       - id: trailing-whitespace
   - repo: local
     hooks:
@@ -14,6 +16,14 @@ repos:
       - id: link-lint
         name: link-lint
         entry: bb link-lint
+        language: system
+        pass_filenames: false
+        always_run: true
+      # Check all our own code on every commit, as a change to the shared
+      # configuration can cause findings in files that are not part of the commit.
+      - id: code-lint
+        name: code-lint
+        entry: bb code-lint
         language: system
         pass_filenames: false
         always_run: true

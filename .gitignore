@@ -1,3 +1,4 @@
+/.clj-kondo/.cache/
 /.cpcache/
 /.psi/metrics.edn
 /.psi/project.local.edn

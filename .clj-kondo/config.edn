@@ -1,0 +1,2 @@
+;; Use the shared configuration directly, so that this project obeys its own rules.
+{:config-paths ["../clj-kondo/clj-standards"]}
