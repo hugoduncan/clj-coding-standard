@@ -19,9 +19,9 @@ The skill was written before R1. The table applies the test in R1 to its content
 | Form of tests: no docstrings, intention comment, `testing` forms, no `use-fixtures` | Keep |
 | `break_cycle`, `shared` and `fix_arch_cycle` | Remove |
 | File structure: related functions, pure functions apart from side effects, group by domain | Remove |
-| Dependency commands, REPL workflow, parenthesis repair, error reports, quick reference, editors | Question 2 |
-| Protocols and multimethods, pure functions, exceptional conditions | Question 3 |
-| Test names from requirements, comments on domain rules, architectural decisions in namespace docs | Question 3 |
+| Dependency commands, REPL workflow, parenthesis repair, error reports, quick reference, editors | Remove |
+| Protocols and multimethods, pure functions, exceptional conditions | Keep the part that passes the test |
+| Test names from requirements, comments on domain rules, architectural decisions in namespace docs | Keep the part that passes the test |
 
 The design step must classify each remaining rule that this table does not name.
 
@@ -38,20 +38,9 @@ The design step must classify each remaining rule that this table does not name.
 - `mementum/state.md` does not report a conflict with R1.
 - `bb pre-commit` passes.
 
-## Questions for the project owner
+## Answers from the project owner
 
-1. **Where do the removed rules go?**
-   - Delete them (recommended). The skill stays simple, and Git keeps the text.
-     Agents no longer get this advice.
-   - Move them to a separate design skill. Agents can still get the advice, but this
-     adds a second product to maintain, and no requirement asks for it.
-2. **Do the workflow and tool instructions stay?** They are not design rules, but they
-   are also not language-level rules.
-   - Remove them (recommended). R1 permits only language-level rules, and the
-     instructions assume tools that an adopting project might not have.
-   - Keep them. The skill stays a single guide, but R1 must then permit them.
-3. **What happens to rules that only partly pass the test?**
-   - Keep only the part that a reader can judge from the code (recommended). For
-     example, keep "no `-test` suffix" and remove "use terms from the requirements".
-   - Remove these rules completely. The limit is clearer, but useful language-level
-     guidance is lost.
+1. Delete the removed rules. Do not move them to a separate skill.
+2. Remove the workflow and tool instructions.
+3. For a rule that only partly passes the test, keep the part that a reader can judge
+   from the code.
