@@ -34,3 +34,11 @@
   #_{:clj-kondo/ignore [:clj-standards/missing-intention-comment]}
   ;; ---- A hint can be in a form, and before a different hint.
   (re-find #"[^\n]*" text))
+
+(defn last-line
+  "Return the last line of `text`."
+  [text]
+  #_{:clj-kondo/ignore [:clj-standards/missing-intention-comment]}
+  #_{:clj-kondo/ignore [:clj-standards/decorated-comment]}
+  ;; ---- Only the first hint before a form applies, as in clj-kondo.
+  (re-find #"[^\n]*$" text))

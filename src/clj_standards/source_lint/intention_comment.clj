@@ -31,8 +31,10 @@
   "Return a finding for each test in `root` without an intention comment.
 
    `root` is the node of a file. `definitions` are the definitions of its
-   tests, from the analysis data of clj-kondo. Ignore a definition without a form
-   at its location, because a macro made it and there is no place for a comment."
+   tests, from the analysis data of clj-kondo. For a `.cljc` file, these can include
+   the same test for two languages, so return each finding one time. Ignore a
+   definition without a form at its location, because a clj-kondo hook can give it the
+   location of a different node."
   [root definitions]
   (let [forms (forms-by-location root)]
     (into []
@@ -44,5 +46,6 @@
                         :row     name-row
                         :col     name-col
                         :message (str "Give the intention of the test in a "
-                                      "comment before its first form.")})))
+                                      "comment before its first form.")}))
+                (distinct))
           definitions)))

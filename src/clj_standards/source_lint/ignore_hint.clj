@@ -3,7 +3,8 @@
 
    A hint is `#_:clj-kondo/ignore` or `#_{:clj-kondo/ignore [:linter]}`. It applies
    from its own location to the end of the next form. Thus it also applies to the
-   comments between them."
+   comments between them. If there is more than one hint before a form, only the first
+   one applies, as in clj-kondo."
   (:require
    [clj-standards.source-lint.configuration :as configuration]
    [clj-standards.source-lint.nodes :as nodes]
@@ -28,17 +29,22 @@
   [items]
   (:hints
    (reduce (fn [{:keys [pending] :as result} item]
-             (if-some [ignore (hint-value item)]
-               (update result :pending conj
-                       {:ignore ignore
-                        :start  ((juxt :row :col) (meta item))})
-               (if (or (empty? pending) (nodes/skipped? item))
-                 result
-                 (let [end ((juxt :end-row :end-col) (meta item))]
-                   (-> result
-                       (update :hints into (map #(assoc % :end end)) pending)
-                       (assoc :pending []))))))
-           {:hints [] :pending []}
+             (cond
+               (not (nodes/skipped? item))
+               (cond-> (dissoc result :pending)
+                 pending (update :hints conj
+                                 (assoc pending
+                                        :end ((juxt :end-row :end-col) (meta item)))))
+
+               pending
+               result
+
+               :else
+               (if-some [ignore (hint-value item)]
+                 (assoc result :pending {:ignore ignore
+                                         :start  ((juxt :row :col) (meta item))})
+                 result)))
+           {:hints []}
            items)))
 
 (defn hints

@@ -225,6 +225,9 @@ To permit a group of long files, select them by name in `.clj-kondo/config.edn`:
  {long-files {:linters {:clj-standards/long-file {:level :off}}}}}
 ```
 
+If there is more than one hint before a form, only the first one applies, as in clj-kondo.
+To permit more than one problem, give all the linters in one hint.
+
 Give the name of the linter in the hint. The source checker also obeys `:ignore`,
 `:config-in-ns`, `:ns-groups`, `:exclude-files`, and the metadata `:clj-kondo/config` and
 `:clj-kondo/ignore` of a namespace. It does not obey `:config-in-call`, or hints for only one

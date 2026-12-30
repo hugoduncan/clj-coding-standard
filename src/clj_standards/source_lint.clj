@@ -119,8 +119,9 @@
 (defn- test-definition?
   "Return true if `definition` defines a test.
 
-   For a test in a `.cljc` file, the analysis also has a ClojureScript definition,
-   which has a different `:defined-by->lint-as`."
+   For a test in a `.cljc` file, the analysis also has a ClojureScript definition. It
+   usually has a different `:defined-by->lint-as`, but not if the project configures a
+   macro with `:lint-as`."
   [definition]
   (contains? '#{clojure.test/deftest clojure.test/deftest-}
              (:defined-by->lint-as definition)))

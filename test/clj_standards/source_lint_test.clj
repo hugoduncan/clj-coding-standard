@@ -245,6 +245,34 @@
                             :config-in-ns {'other.word-test {:ignore true}
                                            'others          {:ignore true}}}})))))
 
+;;; Tests from hooks
+
+(deftest test-with-the-location-of-another-node-has-no-finding
+  ;; A clj-kondo hook can give a test the location of its name. The checker then
+  ;; cannot find the form of the test, so it must not report a missing comment.
+  (with-consumer-project
+    [project-dir {:example-dir  example-dir
+                  :local-config {:hooks {:analyze-call
+                                         {'example/define-test
+                                          'hooks.example/define-test}}}}]
+    (write-files!
+     project-dir
+     {".clj-kondo/hooks/example.clj"
+      (pr-str '(ns hooks.example (:require [clj-kondo.hooks-api :as api]))
+              '(defn define-test [{:keys [node]}]
+                 (let [name-node (second (:children node))]
+                   {:node (with-meta
+                            (api/list-node
+                             [(api/token-node 'clojure.test/deftest) name-node])
+                            (meta name-node))})))
+      "test/example.clj"
+      (str "(ns example (:require [clojure.test :as t]))\n"
+           "(defmacro define-test [n] `(t/deftest ~n))\n"
+           "(define-test a)\n"
+           "(t/deftest b)\n")})
+    (testing "only the test with its own location has a finding"
+      (is (= [4] (mapv :row (source-findings project-dir ["test/example.clj"])))))))
+
 ;;; Long files
 
 (defn- long-file-locations

@@ -2,6 +2,8 @@
  [{:type :clj-standards/missing-intention-comment :level :error :row 6 :col 10
    :message "Give the intention of the test in a comment before its first form."}
   {:type :clj-standards/missing-intention-comment :level :error :row 11 :col 13
+   :message "Give the intention of the test in a comment before its first form."}
+  {:type :clj-standards/missing-intention-comment :level :error :row 22 :col 14
    :message "Give the intention of the test in a comment before its first form."}]
  "test/missing_intention_comment/failing_script_test.bb"
  [{:type :clj-standards/missing-intention-comment :level :error :row 7 :col 10

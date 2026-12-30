@@ -33,5 +33,7 @@
   {:type :clj-standards/decorated-comment :level :error :row 20 :col 3
    :message "Separate sections with a ;;; heading, without decoration."}
   {:type :clj-standards/decorated-comment :level :error :row 23 :col 1
+   :message "Separate sections with a ;;; heading, without decoration."}
+  {:type :clj-standards/decorated-comment :level :error :row 43 :col 3
    :message "Separate sections with a ;;; heading, without decoration."}]
  "src/decorated_comment/passing.clj" []}
