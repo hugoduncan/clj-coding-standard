@@ -23,10 +23,20 @@
                         (and (map? metadata) (:dynamic metadata))))
                  (:meta name-node))))
 
+(defn- var-quote?
+  "Return true if `node` is a var quote, such as `#'str/join`."
+  [node]
+  (= :var (api/tag node)))
+
+(defn- allow-var-quotes?
+  "Return true if `config` permits an alias of a var quote."
+  [config]
+  (boolean (get-in config [:linters :clj-standards/var-alias :allow-var-quotes])))
+
 (defn- value-symbol
   "Return the symbol in `value-node`, a symbol or a var quote, or nil."
   [value-node]
-  (let [node (if (= :var (api/tag value-node))
+  (let [node (if (var-quote? value-node)
                (first (:children value-node))
                value-node)]
     (when (api/token-node? node)
@@ -45,15 +55,18 @@
   "Report a finding if the value of a `def` form is only another var.
 
    Permit a dynamic var, because a caller can bind it to a different value.
-   Permit the value of a dynamic var, because it can be different later. Return
-   nil, so that clj-kondo analyses the original form."
-  [{:keys [node]}]
+   Permit the value of a dynamic var, because it can be different later. Permit
+   a var quote if the linter has the option `:allow-var-quotes`. Return nil, so
+   that clj-kondo analyses the original form."
+  [{:keys [node config]}]
   (let [[name-node & args] (rest (:children node))]
     (when (seq args)
       (when-let [sym (value-symbol (last args))]
         (when (and (names-var? sym)
                    (not (earmuffed? (name sym)))
-                   (not (dynamic? name-node)))
+                   (not (dynamic? name-node))
+                   (not (and (var-quote? (last args))
+                             (allow-var-quotes? config))))
           (api/reg-finding!
            (assoc (meta name-node)
                   :type :clj-standards/var-alias

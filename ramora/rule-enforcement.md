@@ -40,7 +40,7 @@ replaces the shared hook without a warning.
 | --- | --- | --- |
 | No implicit input from dynamic vars | None | Analysis: find reads in functions, but not in `binding` targets |
 | Forward declaration only for mutual recursion | Partial | `:redundant-declare` finds a late `declare`. Analysis can find the cycles |
-| No local alias of a var | Checked | `:clj-standards/var-alias`, a hook on `def` |
+| No local alias of a var | Checked | `:clj-standards/var-alias`, a hook on `def`. Tests can use var quotes |
 | Prefer pure functions | Review | Effects can be necessary |
 | Prefer protocols to multimethods | Checked | `:discouraged-var` |
 | No exceptions for control flow | Review | Needs the intent |

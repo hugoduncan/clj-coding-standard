@@ -74,7 +74,10 @@
  :config-in-ns
  {clj-standards-tests
   {:linters
-   {:discouraged-java-method
+   {;; A test can give a short name to the var of a private function.
+    :clj-standards/var-alias {:allow-var-quotes true}
+
+    :discouraged-java-method
     {java.lang.Thread
      {sleep
       {:level :error

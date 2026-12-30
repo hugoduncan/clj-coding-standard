@@ -50,6 +50,9 @@ must offer a function of another namespace, write a forwarding function:
   (analyze/print-report report))
 ```
 
+Exception: a test can `def` a var quote, such as `(def words #'text/words)`, for example to
+call a private function.
+
 - Prefer pure functions.
 
 - Prefer protocols to multimethods.

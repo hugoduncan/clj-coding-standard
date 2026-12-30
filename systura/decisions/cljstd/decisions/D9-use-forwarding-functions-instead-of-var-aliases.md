@@ -1,6 +1,6 @@
 # D9 Use Forwarding Functions Instead of Var Aliases
 
-Revision: 1
+Revision: 2
 
 ## Subject
 
@@ -19,13 +19,16 @@ namespace that offers the functions of other namespaces.
 
 For a var that does not hold a function, use the var directly.
 
+An alias of a var quote obeys the same rule, but a test can define one.
+
 ## Rationale
 
 Source: the project owner, 2026-12-30, stated that a forwarding function is the preferred
-solution. The agent added the alternatives and these reasons:
+solution. On the same date, the owner included var quotes in the rule and permitted them in
+tests. The agent added the alternatives and these reasons:
 
-- An alias keeps the value from the time of loading. It does not follow a later
-  redefinition, for example in a REPL.
+- An alias of a value keeps the value from the time of loading. It does not follow a later
+  redefinition, for example in a REPL. A var quote does follow it.
 - An alias has no argument list or docstring of its own, so tools and readers cannot see
   how to call it.
 
@@ -36,8 +39,10 @@ solution. The agent added the alternatives and these reasons:
 - Expected cost: a project with many aliases must write many functions, or opt out.
 - Limit: a forwarding function cannot keep an original function before other code replaces
   it. That case needs an alias and an ignore comment with the reason.
-- Observed: the check gave 221 findings in eight projects. 110 are var quotes in tests,
-  most of them to call private functions. Two keep an original function.
+- Limit: the check finds tests by path, in the directory `test`.
+- Observed: without the exception for tests, the check gave 221 findings in eight projects.
+  110 were var quotes in tests, most of them to call private functions. Two keep an
+  original function.
 
 ## Relationships
 

@@ -10,6 +10,16 @@
   [separator strings]
   (str/join separator strings))
 
+(defn- words
+  "Return the words in `text`."
+  [text]
+  (str/split text #" "))
+
+(defn count-words
+  "Return the number of words in `text`."
+  [text]
+  (count (words text)))
+
 (def join-lines
   "Join strings with a new line. The value is computed."
   (partial str/join "\n"))
