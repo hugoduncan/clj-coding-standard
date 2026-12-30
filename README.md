@@ -77,7 +77,8 @@ To change a rule, override it in your project's `.clj-kondo/config.edn`:
 
 ## Development
 
-Run the tests with `bb test`. The [rule corpus](ramora/rule-corpus.md) document
+Install the commit hooks with `bb install-hooks`. They check the links in documents and
+run the tests. To run only the tests, use `bb test`. The [rule corpus](ramora/rule-corpus.md) document
 tells you how to add an example for a rule.
 
 ## AI usage

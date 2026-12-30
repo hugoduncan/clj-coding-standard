@@ -17,3 +17,11 @@ repos:
         language: system
         pass_filenames: false
         always_run: true
+      # Run all the tests on every commit, as deleting an example or its expected
+      # findings can also cause a failure.
+      - id: test
+        name: test
+        entry: bb test
+        language: system
+        pass_filenames: false
+        always_run: true
