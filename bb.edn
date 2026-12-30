@@ -51,11 +51,5 @@
 
   test
   {:doc      "Run the tests (clj-kondo must be on the PATH)"
-   :requires ([clojure.test :as t])
-   :task     (do (require 'clj-standards.linter-configuration-test
-                          'clj-standards.source-lint-test)
-                 (let [{:keys [fail error]}
-                       (t/run-tests 'clj-standards.linter-configuration-test
-                                    'clj-standards.source-lint-test)]
-                   (when (pos? (+ fail error))
-                     (System/exit 1))))}}}
+   :requires ([clj-standards.test-runner :as test-runner])
+   :task     (test-runner/run)}}}

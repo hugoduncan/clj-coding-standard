@@ -64,6 +64,8 @@ Another test fails if clj-kondo does not permit hints for a linter of the source
 
 ## Test set-up
 
+`bb test` runs each namespace in a file of `test/` with a name that ends in `_test.clj`.
+
 The namespace `clj-standards.consumer-project` copies an example to a temporary project
 and installs the configuration as [the README](../README.md) describes. Use
 `with-consumer-project` and `lint` in new tests. Use `write-files!` to add files that only
