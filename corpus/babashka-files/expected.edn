@@ -1,0 +1,9 @@
+{"src/babashka_files/failing.bb"
+ [{:type :clj-standards/missing-namespace-docstring :level :warning :row 2 :col 5
+   :message "Add a docstring to the namespace."}
+  {:type :missing-docstring :level :warning :row 4 :col 1
+   :message "Missing docstring."}]
+ "src/babashka_files/passing.bb" []
+ "test/babashka_files/failing_test.bb"
+ [{:type :discouraged-java-method :level :error :row 11 :col 7
+   :message "Wait for the result with a timeout instead of sleeping."}]}

@@ -86,16 +86,23 @@
 (defn lint
   "Lint the `src` and `test` directories of `project-dir`.
 
+   Also give the path of each `.bb` file, because clj-kondo does not examine
+   these files in directories. Give the files first, because clj-kondo skips a
+   file if it comes after its directory.
+
    Run clj-kondo two times and use the second result. The first run stores the
    syntax that macros declare, and the second run uses it.
 
    Return a map from the relative path of each file to a vector of its findings,
    in order of location. A file without findings has an empty vector."
   [project-dir]
-  (let [paths    (into []
+  (let [dirs     (into []
                        (filter #(fs/exists? (fs/path project-dir %)))
                        ["src" "test"])
-        no-finds (into {} (map #(vector % [])) (source-files project-dir paths))]
+        files    (source-files project-dir dirs)
+        bb-files (into [] (filter #(= "bb" (fs/extension %))) files)
+        paths    (into bb-files dirs)
+        no-finds (into {} (map #(vector % [])) files)]
     (run-clj-kondo project-dir paths)
     (->> (run-clj-kondo project-dir paths)
          (sort-by (juxt :filename :row :col :type))

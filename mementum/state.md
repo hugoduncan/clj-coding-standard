@@ -18,8 +18,8 @@ A coding standard for Clojure and Babashka, with tools to help enforce it. See t
 - Custom checks exist for generic test names and namespace docstrings, as clj-kondo hooks.
   The [rule enforcement](../ramora/rule-enforcement.md) inventory shows the check for each
   rule, and the rules that have none. The owner has not selected the next check.
-- clj-kondo does not examine `.bb` files in directories, so the tests cannot use a `.bb`
-  example until `lint` in the test set-up gives their paths.
+- The tests also examine `.bb` files. clj-kondo needs the paths of these files before the
+  directories, or it skips them without a message.
 - The GitHub repository is `hugoduncan/clj-coding-standard`. It is private.
 - The [CI workflow](../ramora/continuous-integration.md) runs `bb pre-commit`. It passes
   on GitHub and locally with act.

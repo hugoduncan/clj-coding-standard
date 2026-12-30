@@ -62,10 +62,11 @@ clj-kondo --lint src test
 ```
 
 clj-kondo does not examine `.bb` files in directories. If your project has them, give
-their paths:
+their paths before the directories. clj-kondo skips a file without a message if it comes
+after its directory:
 
 ```bash
-clj-kondo --lint src test $(git ls-files '*.bb')
+clj-kondo --lint $(git ls-files '*.bb') src test
 ```
 
 The skill tells authors to declare the syntax of macros for clj-kondo. The

@@ -20,7 +20,8 @@ The tests need clj-kondo 2026.05.25 or later. The messages and locations are cor
 
 ## Layout
 
-Each directory is a small project with the examples for one rule:
+Each directory is a small project with the examples for one rule. The exception is
+`babashka-files`, which shows that different types of check work in `.bb` files:
 
 ```text
 corpus/thread-sleep/
