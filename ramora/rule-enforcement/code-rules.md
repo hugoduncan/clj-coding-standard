@@ -23,7 +23,7 @@ The [index](../rule-enforcement.md) gives the meaning of each status.
 | Prefer protocols to multimethods | Checked | `:discouraged-var` |
 | No exceptions for control flow | Review | Needs the intent |
 | No dynamic resolution | Partial | `:discouraged-var` finds `requiring-resolve`, `resolve`, `ns-resolve`, `find-var` and `intern` |
-| Unambiguous local names | Partial | `:shadowed-fn-param`. Analysis can find other locals that hide a local |
+| Unambiguous local names | Checked | `:clj-standards/shadowed-local`, in `source-lint`, and `:shadowed-fn-param`. They permit a refinement of a local |
 | Compose pipelines from transducers | Partial | `:discouraged-var` finds 17 functions |
 | Use `eduction` for streaming | Review | Needs the intent |
 | Unique names | Partial | `:shadowed-var` and `:redefined-var`. A hook on `ns` can find excluded `clojure.core` names |

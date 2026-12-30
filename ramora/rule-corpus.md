@@ -55,7 +55,8 @@ findings must have an empty vector:
 5. Add the rule to the configuration and run `bb test`. If the rule needs a hook, put the
    hook in `clj-kondo/clj-standards/clj_standards/hooks/`, and give its linter the
    name `:clj-standards/<directory name>`. A test uses this name to check the opt-out.
-   If the rule is about comments, layout or a whole file, add it to `clj-standards.source-lint` instead.
+   If the rule is about comments, layout, a whole file or relations between forms, add it to
+   `clj-standards.source-lint` instead.
    Also add its linter to `:redundant-ignore` in the configuration, so that clj-kondo
    permits hints for it.
 

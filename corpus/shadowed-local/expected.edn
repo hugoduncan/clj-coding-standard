@@ -1,0 +1,17 @@
+{"src/shadowed_local/failing.clj"
+ [{:type :clj-standards/shadowed-local :level :error :row 8 :col 35
+   :message "Rename the local `factor`, because it hides the local on line 6."}
+  {:type :clj-standards/shadowed-local :level :error :row 16 :col 10
+   :message "Rename the local `extra`, because it hides the local on line 14."}
+  {:type :clj-standards/shadowed-local :level :error :row 22 :col 12
+   :message "Rename the local `amount`, because it hides the local on line 21."}
+  {:type :clj-standards/shadowed-local :level :error :row 30 :col 22
+   :message "Rename the local `limit`, because it hides the local on line 28."}
+  {:type :clj-standards/shadowed-local :level :error :row 39 :col 13
+   :message "Rename the local `amount`, because it hides the local on line 37."}
+  {:type :clj-standards/shadowed-local :level :error :row 46 :col 9
+   :message "Rename the local `amount`, because it hides the local on line 44."}
+  {:type :clj-standards/shadowed-local :level :error :row 47 :col 19
+   :message "Rename the local `amount`, because it hides the local on line 46."}]
+ "src/shadowed_local/ignored.clj" []
+ "src/shadowed_local/passing.clj" []}

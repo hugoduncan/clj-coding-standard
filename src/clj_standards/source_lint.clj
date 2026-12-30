@@ -1,8 +1,9 @@
 (ns clj-standards.source-lint
-  "Check the rules that clj-kondo cannot check, about comments and whole files.
+  "Check the rules that clj-kondo cannot check, about comments, locals and whole files.
 
-   clj-kondo gives the locations of the forms, so that this checker does not
-   resolve symbols. The checks then read the source with rewrite-clj."
+   clj-kondo gives the locations of the forms and the scopes of the locals, so that
+   this checker does not resolve symbols. Other checks read the source with
+   rewrite-clj."
   (:require
    [babashka.fs :as fs]
    [babashka.pods :as pods]
@@ -12,6 +13,7 @@
    [clj-standards.source-lint.ignore-hint :as ignore-hint]
    [clj-standards.source-lint.intention-comment :as intention-comment]
    [clj-standards.source-lint.long-file :as long-file]
+   [clj-standards.source-lint.shadowed-local :as shadowed-local]
    [clojure.string :as str]
    [rewrite-clj.parser :as parser]))
 
@@ -21,7 +23,8 @@
    A project changes it in its clj-kondo configuration."
   {:clj-standards/decorated-comment         {:level :error}
    :clj-standards/long-file                 {:level :error}
-   :clj-standards/missing-intention-comment {:level :error}})
+   :clj-standards/missing-intention-comment {:level :error}
+   :clj-standards/shadowed-local            {:level :error}})
 
 (def ^:private built-in-paths
   "Paths to check if the project and the command line give none."
@@ -51,7 +54,8 @@
                         ;; finding of this linter, and then returns no findings.
                         :linters {:unresolved-namespace {:level :off}}
                         :analysis
-                        {:var-definitions       true
+                        {:locals                true
+                         :var-definitions       true
                          ;; clj-kondo returns the usages by default. We do not read
                          ;; them, and their transfer is slow in a large project.
                          :var-usages            false
@@ -60,16 +64,17 @@
       config-dir (assoc :config-dir config-dir))]))
 
 (defn- by-filename
-  "Return `items`, findings or definitions, in a map by the selected name of the file.
+  "Return `items`, findings or analysis data, in a map by the selected name of the file.
 
    `names` is a map from the real path of each selected file to this name. Ignore the
    items for other files, which clj-kondo can also read in a directory."
   [names items]
-  (group-by :filename
-            (eduction (keep #(when-let [filename (get names (files/real-path
-                                                             (:filename %)))]
-                               (assoc % :filename filename)))
-                      items)))
+  (into {}
+        ;; Group the items first, because it is slow to find the real path of each item.
+        (keep (fn [[filename file-items]]
+                (when-let [selected (get names (files/real-path filename))]
+                  [selected (mapv #(assoc % :filename selected) file-items)])))
+        (group-by :filename items)))
 
 (defn- input-error?
   "Return true if `finding` shows that clj-kondo could not read all of a file."
@@ -118,9 +123,9 @@
 (defn- check-source
   "Return the findings of all the checks for the file `filename`.
 
-   The levels come from `config`. `tests` and `namespaces` are the definitions in the
-   file."
-  [config filename tests namespaces]
+   The levels come from `config`. The other argument is the analysis data for the file,
+   as `check-file` describes."
+  [config filename {:keys [tests namespaces locals usages]}]
   (let [content    (slurp filename)
         root       (parser/parse-string-all content)
         file-hints (ignore-hint/hints root)
@@ -137,21 +142,25 @@
                 (remove #(= :off (:level %))))
           [(decorated-comment/findings root)
            (intention-comment/findings root tests)
-           (long-file/findings root content)])))
+           (long-file/findings root content)
+           (shadowed-local/findings locals usages)])))
 
 (defn- check-file
-  "Return `input-errors` and the findings of the checks for the file `filename`.
+  "Return `:input-errors` and the findings of the checks for the file `filename`.
 
-   `input-errors` are the findings of clj-kondo for a file that it could not read
-   fully. If the checks cannot read the file, always return an error."
-  [config filename input-errors tests namespaces]
+   If the checks cannot read the file, always return an error. The data of clj-kondo
+   for the file is a map with these keys, each of which can be absent:
+   - `:input-errors`, the findings for a file that clj-kondo could not read fully
+   - `:tests` and `:namespaces`, the definitions in the file
+   - `:locals` and `:usages`, the locals in the file and their usages"
+  [config filename {:keys [input-errors] :as data}]
   (let [unreadable-findings
         (fn [throwable]
           (if (some #(= :error (:level %)) input-errors)
             input-errors
             (conj (vec input-errors) (unreadable filename throwable))))]
     (try
-      (into (vec input-errors) (check-source config filename tests namespaces))
+      (into (vec input-errors) (check-source config filename data))
       (catch Exception e
         (unreadable-findings e))
       ;; Forms with too many levels cause this error, which is not an exception.
@@ -180,16 +189,18 @@
         (files/select (:config (run-clj-kondo [] config-dir)) paths)
 
         {:keys [analysis config] :as analysed} (run-clj-kondo lint-paths config-dir)
-        names        (into {} (map (juxt files/real-path identity)) filenames)
-        input-errors (by-filename names (eduction (filter input-error?)
-                                                  (:findings analysed)))
-        tests        (by-filename names (eduction (filter test-definition?)
-                                                  (:var-definitions analysis)))
-        namespaces   (by-filename names (sort-by :row (:namespace-definitions
-                                                       analysis)))]
+        names (into {} (map (juxt files/real-path identity)) filenames)
+        data  (update-vals
+               {:input-errors (eduction (filter input-error?) (:findings analysed))
+                :tests        (eduction (filter test-definition?)
+                                        (:var-definitions analysis))
+                :namespaces   (sort-by :row (:namespace-definitions analysis))
+                :locals       (:locals analysis)
+                :usages       (:local-usages analysis)}
+               #(by-filename names %))]
     (->> filenames
-         (pmap #(check-file config % (get input-errors %) (get tests %)
-                            (get namespaces %)))
+         (pmap (fn [filename]
+                 (check-file config filename (update-vals data #(get % filename)))))
          (into (mapv (fn [[path message]] (unchecked path {} message)) problems)
                cat)
          (sort-by (juxt :filename :row :col :type)))))

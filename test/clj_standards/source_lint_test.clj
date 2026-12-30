@@ -133,7 +133,8 @@
                                " (:require [clojure.test :as t]))\n"
                                hint
                                "\n;; ----\n"
-                               "(t/deftest a (t/testing \"a\" (t/is (= 1 1))))\n"
+                               "(t/deftest a (t/testing \"a\"\n"
+                               "  (t/is (fn [b] (fn [b] b)))))\n"
                                blank-lines)})
       (into #{}
             (map (juxt :type :level))
@@ -143,7 +144,8 @@
   "Findings of the example file when a project changes nothing."
   #{[:clj-standards/decorated-comment :error]
     [:clj-standards/long-file :error]
-    [:clj-standards/missing-intention-comment :error]})
+    [:clj-standards/missing-intention-comment :error]
+    [:clj-standards/shadowed-local :error]})
 
 (deftest each-clj-kondo-mechanism-disables-only-the-specified-check
   ;; D13: an author disables a source check in the same way as a clj-kondo linter,
@@ -334,6 +336,52 @@
                             {:linters {:clj-standards/long-file {:level :off}}}}}]]]
     (testing (str label " permits a long file")
       (is (= [] (long-file-locations filename content local-config))))))
+
+;;; Shadowed locals
+
+(defn- shadowed-local-rows
+  "Return the row of each shadowed-local finding for the file `path`.
+
+   `contents` is a map from the path of each file in the project to its text. Run the
+   checker two times, because clj-kondo uses the syntax of macros from the second run."
+  [contents path]
+  (with-consumer-project [project-dir {:example-dir example-dir}]
+    (write-files! project-dir contents)
+    (source-findings project-dir ["src"])
+    (into []
+          (comp (filter #(= :clj-standards/shadowed-local (:type %)))
+                (filter #(= path (:filename %)))
+                (map :row))
+          (source-findings project-dir ["src"]))))
+
+(deftest shadowed-local-in-a-portable-file-has-one-finding
+  ;; clj-kondo analyses a .cljc file one time for each language. The locals of
+  ;; different languages do not hide each other.
+  (testing "a .cljc file has one finding, for the local in both languages"
+    (is (= [2]
+           (shadowed-local-rows
+            {"src/a.cljc" (str "(ns a)\n"
+                               "(defn b [c] [c (fn [c] c)])\n"
+                               "(defn d [] #?(:clj (fn [e] e) :cljs (fn [e] e)))\n")}
+            "src/a.cljc")))))
+
+(deftest shadowed-local-ignores-the-names-that-a-macro-makes
+  ;; An author cannot rename a local that is not in the source. Nested calls of a
+  ;; macro make the same name two times.
+  (testing "nested calls of a macro have a finding only for a name in the source"
+    (is (= [5]
+           (shadowed-local-rows
+            {"src/a.clj" (str "(ns a)\n"
+                              "(defmacro with-value\n"
+                              "  {:clj-kondo/macroexpand-hook true}\n"
+                              "  [[n v] & body] `(let [v# ~v ~n v#] ~@body))\n")
+             "src/b.clj" (str "(ns b (:require [a]))\n"
+                              "(defn c [d]\n"
+                              "  (a/with-value [e d]\n"
+                              "    [(a/with-value [f e] f)\n"
+                              "     (a/with-value [e 1] e)\n"
+                              "     e]))\n")}
+            "src/b.clj")))))
 
 ;;; Input
 

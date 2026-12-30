@@ -28,7 +28,8 @@
   :redundant-ignore
   {:exclude [:clj-standards/decorated-comment
              :clj-standards/long-file
-             :clj-standards/missing-intention-comment]}
+             :clj-standards/missing-intention-comment
+             :clj-standards/shadowed-local]}
 
   :discouraged-var
   {clojure.test/use-fixtures

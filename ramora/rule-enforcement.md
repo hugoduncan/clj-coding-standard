@@ -28,6 +28,7 @@ Use the first tool that has the necessary information:
 2. **Hook:** a clj-kondo hook, for a rule about one form. It resolves symbols, but it
    cannot see comments or read files.
 3. **Analysis:** clj-kondo analysis data, for a rule about relations between forms.
+   `source-lint` reads this data.
 4. **Source:** `source-lint`, for a rule about comments, layout or a whole file. It reads the
    source with rewrite-clj.
 

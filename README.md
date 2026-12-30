@@ -16,7 +16,7 @@ a tool can find.
 - The [clj-kondo configuration](clj-kondo/clj-standards/config.edn) checks the rules
   that the built-in linters can express. Hooks in the same directory check other rules.
 - The [source checker](src/clj_standards/source_lint.clj), `source-lint`, checks the rules
-  that clj-kondo cannot check, about comments and the length of files.
+  that clj-kondo cannot check, about comments, locals and the length of files.
 
 Design choices and exceptions still need a reviewer.
 
@@ -25,8 +25,8 @@ Design choices and exceptions still need a reviewer.
 Provisional. The rules, file locations and configuration can change without
 notice. There are no releases. Custom checks exist for var aliases, the
 docstrings of namespaces and protocol methods, and the names, docstrings, descriptions and
-intention comments of tests. Other checks find decorated comments and long files. More are
-planned.
+intention comments of tests. Other checks find decorated comments, long files and locals
+that hide other locals. More are planned.
 
 ## Installation
 
@@ -72,7 +72,7 @@ cp -R skills/clojure-coding-standards "$PROJECT/.claude/skills/"
             :git/sha "ddcbdfae9c423f03530891eeff23fb3d6588a441"}}
     :tasks
     {source-lint
-     {:doc      "Check the comments and the length of Clojure files"
+     {:doc      "Check the comments, locals and length of Clojure files"
       :requires ([clj-standards.source-lint :as source-lint])
       :task     (source-lint/run)}}}
    ```
@@ -134,6 +134,8 @@ It reports these problems:
 - a test that does not have a comment between its name and its first form
 - a comment that uses decoration, such as `;; -----` or `;;;;`, to separate sections
 - a file with more than 800 lines, including comments and blank lines
+- a local that hides another local, unless its value comes from the hidden local and no
+  later code uses the hidden local, as in `(let [id (or id :samples)] ...)`
 - a file with a syntax error
 - a path that does not exist, or a file that is not a `.clj`, `.cljc` or `.bb` file
 
@@ -146,7 +148,7 @@ versions ignore it without a warning.
 clj-kondo writes these declarations to files in `.clj-kondo/`, and uses them in other
 files from the next run. Commit the generated files, but not `.clj-kondo/.cache`.
 Otherwise, the first run in a new checkout can report false errors. The first run of the
-source checker can also miss tests that a macro of the project defines.
+source checker can also miss tests and locals that a macro of the project defines.
 
 All the rules are on by default. A warning or an error gives a non-zero exit code, so
 either can stop a commit or a CI job.
@@ -217,6 +219,15 @@ and to the comments in that form:
 (def header-size
   "Number of bytes in a header."
   8)
+```
+
+A local that hides another local has its finding at the inner local, so put the hint before
+a form that contains it:
+
+```clojure
+;; The key in the data has the same name as the parameter.
+#_{:clj-kondo/ignore [:clj-standards/shadowed-local]}
+(mapv (fn [{:keys [factor]}] (inc factor)) entries)
 ```
 
 To permit one long file, put the hint before its first form, which is usually `ns`:

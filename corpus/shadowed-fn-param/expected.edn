@@ -2,5 +2,7 @@
  [{:type :unused-binding :level :warning :row 6 :col 4
    :message "unused binding amount"}
   {:type :shadowed-fn-param :level :error :row 6 :col 11
-   :message "Shadowed fn param: amount"}]
+   :message "Shadowed fn param: amount"}
+  {:type :clj-standards/shadowed-local :level :error :row 6 :col 11
+   :message "Rename the local `amount`, because it hides the local on line 6."}]
  "src/shadowed_fn_param/passing.clj" []}

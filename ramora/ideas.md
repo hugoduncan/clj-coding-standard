@@ -34,6 +34,6 @@ and how to respond. This becomes important at the first release.
 ## Order of work
 
 1. Prose, because `source-lint` already reads the source.
-2. Relations between forms, which need clj-kondo analysis: forward declarations, locals
-   that hide other locals, and reads of dynamic vars.
+2. Relations between forms, which need clj-kondo analysis: forward declarations and reads of
+   dynamic vars.
 3. Uncertain checks: pipelines and the isolation of tests.
