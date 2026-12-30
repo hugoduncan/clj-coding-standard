@@ -1,0 +1,94 @@
+(ns clj-standards.consumer-project
+  "Lint example projects that install the shared clj-kondo configuration.
+
+   The set-up follows the installation instructions in README.md, so that the
+   tests use the configuration in the same way as a consumer project."
+  (:require
+   [babashka.fs :as fs]
+   [babashka.process :as process]
+   [clojure.edn :as edn]))
+
+(def shared-config-file
+  "Path of the shared clj-kondo configuration."
+  "clj-kondo/clj-standards.edn")
+
+(def ^:private installed-config
+  "Local configuration that installs the shared configuration."
+  {:config-paths ["clj-standards"]})
+
+(defn install!
+  "Install the shared configuration in `project-dir`.
+
+   Merge `local-config` into the project's own configuration."
+  [project-dir local-config]
+  (let [config-dir (fs/path project-dir ".clj-kondo")
+        shared-dir (fs/path config-dir "clj-standards")]
+    (fs/create-dirs shared-dir)
+    (fs/copy shared-config-file (fs/path shared-dir "config.edn"))
+    (spit (fs/file config-dir "config.edn")
+          (pr-str (merge installed-config local-config)))))
+
+(defn call-with-consumer-project
+  "Call `f` with the path of a temporary copy of `example-dir`.
+
+   The copy has the shared configuration and `local-config` installed. Delete
+   the copy when `f` returns or throws."
+  [example-dir local-config f]
+  (fs/with-temp-dir [temp-dir {}]
+    (let [project-dir (fs/path temp-dir "project")]
+      (fs/copy-tree example-dir project-dir)
+      (install! project-dir local-config)
+      (f project-dir))))
+
+(defmacro with-consumer-project
+  "Evaluate `body` with `project-dir` bound to a temporary consumer project.
+
+   See `call-with-consumer-project`."
+  [[project-dir example-dir local-config] & body]
+  `(call-with-consumer-project ~example-dir ~local-config
+                               (fn [~project-dir] ~@body)))
+
+(defn- run-clj-kondo
+  "Run clj-kondo on `paths` in `project-dir` and return its findings.
+
+   Throw ExceptionInfo if clj-kondo cannot complete."
+  [project-dir paths]
+  (let [{:keys [exit out err]}
+        (apply process/shell
+               {:dir       (str project-dir)
+                :out       :string
+                :err       :string
+                :continue  true
+                ;; Ignore the configuration in the user's home directory.
+                :extra-env {"XDG_CONFIG_HOME" (str (fs/path project-dir ".xdg"))}}
+               "clj-kondo" "--config" "{:output {:format :edn}}" "--lint" paths)]
+    ;; clj-kondo exits with 2 for warnings and with 3 for errors.
+    (if (contains? #{0 2 3} exit)
+      (:findings (edn/read-string out))
+      (throw (ex-info "clj-kondo failed" {:exit exit :out out :err err})))))
+
+(defn- source-files
+  "Return the relative paths of the Clojure files in `paths` of `project-dir`."
+  [project-dir paths]
+  (into []
+        (comp (mapcat #(fs/glob (fs/path project-dir %) "**.{clj,cljc,bb}"))
+              (map #(str (fs/relativize project-dir %))))
+        paths))
+
+(defn lint
+  "Lint the `src` and `test` directories of `project-dir`.
+
+   Return a map from the relative path of each file to a vector of its findings,
+   in order of location. A file without findings has an empty vector."
+  [project-dir]
+  (let [paths    (into []
+                       (filter #(fs/exists? (fs/path project-dir %)))
+                       ["src" "test"])
+        no-finds (into {} (map #(vector % [])) (source-files project-dir paths))]
+    (->> (run-clj-kondo project-dir paths)
+         (sort-by (juxt :filename :row :col :type))
+         (reduce (fn [by-file finding]
+                   (update by-file (:filename finding) (fnil conj [])
+                           (select-keys finding
+                                        [:type :level :row :col :message])))
+                 no-finds))))

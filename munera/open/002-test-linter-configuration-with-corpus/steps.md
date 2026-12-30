@@ -1,6 +1,6 @@
 # Steps
 
-- [ ] Shared set-up and corpus test with one rule.
+- [x] Shared set-up and corpus test with one rule.
 - [ ] Examples for the other rules.
 - [ ] Test for rules without examples.
 - [ ] Override test.

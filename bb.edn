@@ -1,4 +1,5 @@
-{:deps {io.github.hugoduncan/bb-task-lib
+{:paths ["test"]
+ :deps {io.github.hugoduncan/bb-task-lib
         {:git/sha "bf60067b311fcd063026572850af7b1c08b07442"}}
  :tasks
  {cljdev
@@ -17,4 +18,13 @@
 
   pre-commit
   {:doc  "Run the commit hooks on all tracked files"
-   :task (shell "pre-commit" "run" "--all-files")}}}
+   :task (shell "pre-commit" "run" "--all-files")}
+
+  test
+  {:doc      "Run the tests (clj-kondo must be on the PATH)"
+   :requires ([clojure.test :as t])
+   :task     (do (require 'clj-standards.linter-configuration-test)
+                 (let [{:keys [fail error]}
+                       (t/run-tests 'clj-standards.linter-configuration-test)]
+                   (when (pos? (+ fail error))
+                     (System/exit 1))))}}}
