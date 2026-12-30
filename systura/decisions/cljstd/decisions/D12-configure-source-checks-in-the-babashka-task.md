@@ -38,7 +38,7 @@ Source: the agent, 2026-12-30, during task 013.
 - Expected benefit: the opt-out is explicit and near the task, as D6 requires.
 - Expected cost: a project turns off hooks and source checks in different files.
 - Limit: a project cannot change a level for only some files.
-- Observed: none at this time.
+- Observed: the tests change the level to `:off` and `:warning` with this option.
 
 ## Relationships
 

@@ -21,8 +21,8 @@ Use the first tool that has the necessary information:
 2. **Hook:** a clj-kondo hook, for a rule about one form. It resolves symbols, but it
    cannot see comments or read files.
 3. **Analysis:** clj-kondo analysis data, for a rule about relations between forms.
-4. **Source:** the source checker, `source-lint`, for a rule about comments or layout. It
-   reads the source with rewrite-clj, at the locations that the analysis data gives.
+4. **Source:** `source-lint`, for a rule about comments or layout. It reads the source with
+   rewrite-clj.
 
 A var can have only one hook. If a project has its own hook for the same var, that hook
 replaces the shared hook without a warning.
