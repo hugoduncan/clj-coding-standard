@@ -68,11 +68,19 @@ clj-kondo writes these declarations to files in `.clj-kondo/`, and uses them in 
 files from the next run. Commit the generated files, but not `.clj-kondo/.cache`.
 Otherwise, the first run in a new checkout can report false errors.
 
-To change a rule, override it in your project's `.clj-kondo/config.edn`:
+All the rules are on by default. A warning or an error gives a non-zero exit code, so
+either can stop a commit or a CI job.
+
+To turn off a rule, override it in your project's `.clj-kondo/config.edn`. The rules that
+apply only to tests are in the group `clj-standards-tests`:
 
 ```clojure
 {:config-paths ["clj-standards"]
- :linters {:missing-docstring {:level :error}}}
+ :linters {:missing-docstring {:level :off}
+           :discouraged-var {clojure.core/defmulti {:level :off}}}
+ :config-in-ns
+ {clj-standards-tests
+  {:linters {:discouraged-var {clojure.core/with-redefs {:level :off}}}}}}
 ```
 
 ## Development

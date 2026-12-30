@@ -3,3 +3,4 @@ D2	cljstd	Prefer clj-kondo for Enforcement	systura/decisions/cljstd/decisions/D2
 D3	cljstd	Adopt Local Code-Shaper Rules	systura/decisions/cljstd/decisions/D3-adopt-local-code-shaper-rules.md
 D4	cljstd	Test Rules with a Corpus of Examples	systura/decisions/cljstd/decisions/D4-test-rules-with-a-corpus-of-examples.md
 D5	cljstd	Require Macros to Declare Their Syntax	systura/decisions/cljstd/decisions/D5-require-macros-to-declare-their-syntax.md
+D6	cljstd	Enforce Rules Strictly by Default	systura/decisions/cljstd/decisions/D6-enforce-rules-strictly-by-default.md
