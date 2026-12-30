@@ -55,7 +55,7 @@ Use vars directly from their defining namespace; do not def a local alias.
 
 λpipeline. sequence ∘ composed_by(transducers)
 
-use educe to build streaming pipelines
+Use `eduction` to build streaming pipelines.
 
 Keep names unique - do not overload names, especially clojure.core names.
 

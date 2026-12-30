@@ -47,7 +47,7 @@ replaces the shared hook without a warning.
 | No dynamic resolution | Partial | `:discouraged-var` finds `requiring-resolve`. Configuration can add `resolve` and others |
 | Unambiguous local names | Partial | `:shadowed-fn-param`. Analysis can find other locals that hide a local |
 | Compose pipelines from transducers | Partial | `:discouraged-var` finds five functions |
-| Use `educe` for streaming | Review | Needs the intent |
+| Use `eduction` for streaming | Review | Needs the intent |
 | Unique names | Partial | `:shadowed-var` and `:redefined-var`. A hook on `ns` can find excluded `clojure.core` names |
 
 ## Macros
