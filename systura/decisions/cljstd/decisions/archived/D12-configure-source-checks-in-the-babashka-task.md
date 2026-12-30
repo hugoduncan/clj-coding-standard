@@ -1,6 +1,6 @@
 # D12 Configure Source Checks in the Babashka Task
 
-Revision: 1
+Revision: 2
 
 ## Subject
 
@@ -42,5 +42,5 @@ Source: the agent, 2026-12-30, during task 013.
 
 ## Relationships
 
-- Related to: [D6 — Enforce Rules Strictly by Default](D6-enforce-rules-strictly-by-default.md)
-- Related to: [D11 — Distribute the Source Checker as a Babashka Library](D11-distribute-the-source-checker-as-a-babashka-library.md)
+- Related to: [D6 — Enforce Rules Strictly by Default](../D6-enforce-rules-strictly-by-default.md)
+- Related to: [D11 — Distribute the Source Checker as a Babashka Library](../D11-distribute-the-source-checker-as-a-babashka-library.md)

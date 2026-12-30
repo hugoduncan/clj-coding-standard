@@ -1,7 +1,7 @@
 D1	cljstd	Use Four Protocols for Project Knowledge	systura/decisions/cljstd/decisions/D1-use-four-protocols-for-project-knowledge.md
 D10	cljstd	Put the Expected Value First in Assertions	systura/decisions/cljstd/decisions/D10-put-the-expected-value-first-in-assertions.md
 D11	cljstd	Distribute the Source Checker as a Babashka Library	systura/decisions/cljstd/decisions/D11-distribute-the-source-checker-as-a-babashka-library.md
-D12	cljstd	Configure Source Checks in the Babashka Task	systura/decisions/cljstd/decisions/D12-configure-source-checks-in-the-babashka-task.md
+D13	cljstd	Control Source Checks with the clj-kondo Configuration	systura/decisions/cljstd/decisions/D13-control-source-checks-with-the-clj-kondo-configuration.md
 D2	cljstd	Prefer clj-kondo for Enforcement	systura/decisions/cljstd/decisions/D2-prefer-clj-kondo-for-enforcement.md
 D3	cljstd	Adopt Local Code-Shaper Rules	systura/decisions/cljstd/decisions/D3-adopt-local-code-shaper-rules.md
 D4	cljstd	Test Rules with a Corpus of Examples	systura/decisions/cljstd/decisions/D4-test-rules-with-a-corpus-of-examples.md
