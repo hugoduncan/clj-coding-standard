@@ -27,11 +27,11 @@
 
    clojure.core/requiring-resolve
    {:level :warning
-    :message "Prefer explicit dependencies. Do not use dynamic resolution to hide cycles."}
+    :message "Require the namespace explicitly instead of resolving it dynamically."}
 
    clojure.core/lazy-seq
    {:level :warning
-    :message "Avoid lazy sequences unless explicitly required."}
+    :message "Use a transducer or an eager function instead of a lazy sequence."}
 
    ;; Allow the transducer arities of these functions.
    clojure.core/map
@@ -76,12 +76,12 @@
     {java.lang.Thread
      {sleep
       {:level :error
-       :message "Do not sleep in tests."}}}
+       :message "Wait for the result with a timeout instead of sleeping."}}}
 
     :discouraged-var
     {clojure.core/with-redefs
      {:level :warning
-      :message "Prefer testing without mocks."}
+      :message "Pass the dependency as an argument instead of redefining it."}
 
      clojure.repl/source
      {:level :error

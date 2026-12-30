@@ -1,8 +1,8 @@
 {"test/generic_test_name/failing_test.clj"
  [{:type :clj-standards/generic-test-name :level :error :row 6 :col 10
-   :message "Name the behaviour that the test verifies. Do not use the suffix -test."}
+   :message "Name the test by the behaviour it verifies, not with the suffix -test."}
   {:type :clj-standards/generic-test-name :level :error :row 11 :col 13
-   :message "Name the behaviour that the test verifies. Do not use the suffix -works."}
+   :message "Name the test by the behaviour it verifies, not with the suffix -works."}
   {:type :clj-standards/generic-test-name :level :error :row 16 :col 20
-   :message "Name the behaviour that the test verifies. Do not use the suffix -test."}]
+   :message "Name the test by the behaviour it verifies, not with the suffix -test."}]
  "test/generic_test_name/passing_test.clj" []}

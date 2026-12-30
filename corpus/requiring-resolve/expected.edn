@@ -1,4 +1,4 @@
 {"src/requiring_resolve/failing.clj"
  [{:type :discouraged-var :level :warning :row 7 :col 4
-   :message "Prefer explicit dependencies. Do not use dynamic resolution to hide cycles."}]
+   :message "Require the namespace explicitly instead of resolving it dynamically."}]
  "src/requiring_resolve/passing.clj" []}

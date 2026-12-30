@@ -19,6 +19,6 @@
         (api/reg-finding!
          (assoc (meta name-node)
                 :type :clj-standards/generic-test-name
-                :message (str "Name the behaviour that the test verifies. "
-                              "Do not use the suffix " suffix ".")))))
+                :message (str "Name the test by the behaviour it verifies, "
+                              "not with the suffix " suffix ".")))))
     nil))

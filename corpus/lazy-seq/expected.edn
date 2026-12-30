@@ -1,4 +1,4 @@
 {"src/lazy_seq/failing.clj"
  [{:type :discouraged-var :level :warning :row 7 :col 3
-   :message "Avoid lazy sequences unless explicitly required."}]
+   :message "Use a transducer or an eager function instead of a lazy sequence."}]
  "src/lazy_seq/passing.clj" []}

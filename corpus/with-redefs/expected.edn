@@ -1,5 +1,5 @@
 {"src/with_redefs/passing.clj" []
  "test/with_redefs/failing_test.clj"
  [{:type :discouraged-var :level :warning :row 9 :col 5
-   :message "Prefer testing without mocks."}]
+   :message "Pass the dependency as an argument instead of redefining it."}]
  "test/with_redefs/passing_test.clj" []}

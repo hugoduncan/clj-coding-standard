@@ -1,5 +1,5 @@
 {"src/thread_sleep/passing.clj" []
  "test/thread_sleep/failing_test.clj"
  [{:type :discouraged-java-method :level :error :row 10 :col 7
-   :message "Do not sleep in tests."}]
+   :message "Wait for the result with a timeout instead of sleeping."}]
  "test/thread_sleep/passing_test.clj" []}

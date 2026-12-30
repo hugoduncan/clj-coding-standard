@@ -37,7 +37,7 @@ findings must have an empty vector:
 {"src/thread_sleep/passing.clj" []
  "test/thread_sleep/failing_test.clj"
  [{:type :discouraged-java-method :level :error :row 10 :col 7
-   :message "Do not sleep in tests."}]
+   :message "Wait for the result with a timeout instead of sleeping."}]
  "test/thread_sleep/passing_test.clj" []}
 ```
 
@@ -47,7 +47,10 @@ findings must have an empty vector:
 2. Add an example that fails and an example that passes. Include each permitted
    exception. Put the example in `test/` if the rule applies only to tests.
 3. Obey all the other rules of the standard in the examples.
-4. Write the expected findings before you run the tests.
+4. Write the expected findings before you run the tests. If you write the message, give
+   the preferred fix in one short sentence, as
+   [D8](../systura/decisions/cljstd/decisions/D8-give-the-preferred-fix-in-each-message.md)
+   specifies.
 5. Add the rule to the configuration and run `bb test`. If the rule needs a hook, put the
    hook in `clj-kondo/clj-standards/clj_standards/hooks/`, and give its linter the
    name `:clj-standards/<directory name>`. A test uses this name to check the opt-out.
