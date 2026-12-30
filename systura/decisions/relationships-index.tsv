@@ -1,3 +1,5 @@
+D10	addresses	R2
+D10	related-to	D2
 D2	addresses	R2
 D3	addresses	R1
 D3	related-to	R2

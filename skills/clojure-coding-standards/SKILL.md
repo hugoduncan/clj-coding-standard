@@ -59,8 +59,8 @@ call a private function.
 
 - Do not use exceptions for normal control flow.
 
-- Do not use dynamic resolution, such as `requiring-resolve`, in place of an
-  explicit dependency.
+- Do not use dynamic resolution, such as `requiring-resolve` or `resolve`, in place of an
+  explicit dependency. Define vars with `def` or `defn`, not with `intern`.
 
 λscope. ∀n1 ∈ local_names(scope). ∀n2 ∈ local_names(scope). n1 ≠ n2
 ∧ ∀s1 ∈ scopes. ∀s2 ∈ scopes. ∀n1 ∈ local_names(s1). ∀n2 ∈ local_names(s2). same_symbol(n1,n2) → unambiguous_across({s1 s2}, n1)
@@ -128,6 +128,7 @@ Within a project:
 ### Testing Best Practices
 - **Filesystem fixtures**: Use test-resources in test-specific sub-directories
 - **Informative assertions**: Write assertions that provide debugging info when they fail
+- **Expected value first**: Write `(is (= expected actual))`
 - **No use-fixtures**: Prefer `(with-xxx [args] ...)` macros for setup/teardown.
   Declare their syntax, as [Macros](#macros) specifies
 - **Isolation**: Each test should be independent
