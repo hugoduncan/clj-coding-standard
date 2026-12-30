@@ -54,5 +54,5 @@ is not in this repository.
 
 ## Relationships
 
-- Addresses: [R1@2 — Cover Only Language-Level Standards](../requirements/R1-cover-only-language-level-standards.md)
+- Addresses: [R1@3 — Cover Only Language-Level Standards](../requirements/R1-cover-only-language-level-standards.md)
 - Related to: [R2 — Make Rules Enforceable by Tools](../requirements/R2-make-rules-enforceable-by-tools.md)

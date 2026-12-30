@@ -2,3 +2,6 @@ D2	addresses	R2
 D3	addresses	R1
 D3	related-to	R2
 D4	related-to	R2
+D5	addresses	R2
+D5	related-to	D2
+D5	related-to	R1
