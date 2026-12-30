@@ -192,6 +192,13 @@
     (testing (str label " disables all checks")
       (is (= #{} (configured-findings options))))))
 
+(deftest hint-without-a-value-has-no-effect
+  ;; clj-kondo reads this incorrect hint and does not apply it. It must not stop the
+  ;; checker, or hide a finding.
+  (testing "a hint that is a map with only a key disables no check"
+    (is (= default-findings
+           (configured-findings {:hint "#_{:clj-kondo/ignore}"})))))
+
 (deftest more-specific-configuration-has-priority
   ;; A project can turn off a check, and then correct one namespace at a time.
   ;; clj-kondo has the same order of priority.
@@ -396,6 +403,56 @@
       (is (= {:exit 0 :out "errors: 0, warnings: 0\n" :err ""}
              (run-source-lint project-dir {} "src"))))))
 
+(deftest source-lint-ignores-errors-in-files-that-it-does-not-select
+  ;; clj-kondo reads the hidden directories next to a source file. The checker does
+  ;; not select them, so their errors must not depend on such a file.
+  (with-consumer-project [project-dir {:example-dir example-dir}]
+    (write-files! project-dir {"root.clj"           "(ns root)\n"
+                               ".hidden/broken.clj" "(ns broken"})
+    (testing "a syntax error in a hidden directory has no effect"
+      (is (= {:exit 0 :out "errors: 0, warnings: 0\n" :err ""}
+             (run-source-lint project-dir {} "."))))))
+
+(deftest source-lint-examines-linked-directories
+  ;; A project can share source with a symbolic link. Without a check of the link,
+  ;; the project would pass with violations.
+  (with-consumer-project [project-dir {:example-dir example-dir}]
+    (write-files! project-dir {"shared/a.clj" uncommented-test
+                               "test/b.clj"   uncommented-test})
+    (fs/create-sym-link (fs/path project-dir "linked") "shared")
+    (fs/create-sym-link (fs/path project-dir "test" "nested") "../shared")
+    ;; A link to its parent makes a cycle, which must not stop the checker.
+    (fs/create-sym-link (fs/path project-dir "test" "cycle") ".")
+    (testing "a path that is a link gives the findings of its files"
+      (is (= ["linked/a.clj"]
+             (reported-files (run-source-lint project-dir {} "linked")))))
+    (testing "a link in a directory gives the findings of its files"
+      (is (= ["test/b.clj" "test/nested/a.clj"]
+             (reported-files (run-source-lint project-dir {} "test")))))))
+
+(deftest source-lint-checks-the-comments-of-a-file-with-a-syntax-error
+  ;; clj-kondo gives the type `:syntax` also to errors in forms that it can read. An
+  ;; author must see all the findings in one run.
+  (with-consumer-project [project-dir {:example-dir example-dir}]
+    (write-files! project-dir {"src/a.clj" "(ns a)\n(let [b] b)\n;; ----\n"})
+    (testing "the file has the finding of clj-kondo and of the check"
+      (is (= [[2 :syntax] [3 :clj-standards/decorated-comment]]
+             (mapv (juxt :row :type) (source-findings project-dir ["src"])))))))
+
+(deftest unreadable-file-does-not-hide-the-findings-of-other-files
+  ;; If a project turns off `:syntax`, clj-kondo does not report the file. The checker
+  ;; must then report it, because it cannot check it.
+  (with-consumer-project [project-dir {:example-dir  example-dir
+                                       :local-config {:linters
+                                                      {:syntax {:level :off}}}}]
+    (write-files! project-dir {"src/broken.clj" "(ns broken"
+                               "src/valid.clj"  uncommented-test})
+    (testing "the unreadable file and the other file each have a finding"
+      (is (= [["src/broken.clj" :file :error]
+              ["src/valid.clj" :clj-standards/missing-intention-comment :error]]
+             (mapv (juxt :filename :type :level)
+                   (source-findings project-dir ["src"])))))))
+
 (deftest source-lint-succeeds-without-source-files
   ;; A new project can have no source files.
   (with-consumer-project [project-dir {:example-dir example-dir}]
@@ -410,9 +467,11 @@
 (deftest source-lint-fails-for-input-that-it-cannot-check
   ;; If the checker ignored this input, a project would pass without a check.
   (with-consumer-project [project-dir {:example-dir example-dir}]
-    (write-files! project-dir {"src/broken.clj" "(ns broken"})
+    (write-files! project-dir {"src/broken.clj" "(ns broken"
+                               "notes.md"       "# Notes\n"})
     (doseq [[label path location]
             [["a file with a syntax error" "src" "src/broken.clj:1:1: error: "]
+             ["a file of a different type" "notes.md" "notes.md:0:0: error: "]
              ["a path that does not exist" "absent" "absent:0:0: error: "]]]
       (testing (str label " gives an error")
         (let [{:keys [exit out]} (run-source-lint project-dir {} path)]

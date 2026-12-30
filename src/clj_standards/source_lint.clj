@@ -54,11 +54,13 @@
             (eduction (map #(update % :filename normalized)) items)))
 
 (defn- source-files
-  "Return the normalized names of the source files that `paths` contain."
+  "Return the normalized names of the source files that `paths` contain.
+
+   Follow symbolic links to directories, as clj-kondo does."
   [paths]
   (into []
         (comp (mapcat #(if (fs/directory? %)
-                         (fs/glob % "**.{clj,cljc,bb}")
+                         (fs/glob % "**.{clj,cljc,bb}" {:follow-links true})
                          [%]))
               (filter #(and (source-file? %) (fs/exists? %)))
               (map normalized)
@@ -108,14 +110,6 @@
                                                         :clj-kondo/ignore]}}}}
       config-dir (assoc :config-dir config-dir))]))
 
-(defn- unreadable?
-  "Return true if `finding` shows that clj-kondo could not read a source file."
-  [{:keys [filename] :as finding}]
-  (case (:type finding)
-    :file   true
-    :syntax (source-file? filename)
-    false))
-
 (defn- test-definition?
   "Return true if `definition` defines a test.
 
@@ -137,14 +131,56 @@
   (or (peek (into [] (take-while #(<= (:row %) row)) namespaces))
       (first namespaces)))
 
-(defn- check-file
-  "Return the findings for the file `filename`, with the levels from `config`.
+(defn- unchecked
+  "Return a finding for the file or path `filename`, which the checker cannot check.
 
-   `tests` and `namespaces` are the definitions in the file."
-  [config filename tests namespaces]
-  (let [content    (slurp filename)
-        root       (parser/parse-string-all content)
-        file-hints (ignore-hint/hints root)
+   The type is the one that clj-kondo uses for a file that it cannot read. `location`
+   has the `:row` and `:col`, or is nil if they are not known."
+  [filename location message]
+  (merge {:filename filename :row 0 :col 0 :type :file :level :error :message message}
+         (select-keys location [:row :col])))
+
+(defn- path-problem
+  "Return the message for a `path` that the checker cannot check, or nil."
+  [path]
+  (cond
+    (not (fs/exists? path))
+    "Give a path that exists."
+
+    (not (or (fs/directory? path) (source-file? path)))
+    "Give a directory, or a .clj, .cljc or .bb file."))
+
+(defn- path-findings
+  "Return a finding for each of `paths` that the checker cannot check."
+  [paths]
+  (into []
+        (comp (map normalized)
+              (distinct)
+              (keep #(when-let [message (path-problem %)]
+                       (unchecked % nil message))))
+        paths))
+
+(defn- read-source
+  "Return the text of the file `filename` as `:content`, and its node as `:root`.
+
+   If the file is not readable, return only `:problem`, a finding that tells why."
+  [filename]
+  (try
+    (let [content (slurp filename)]
+      {:content content :root (parser/parse-string-all content)})
+    (catch Exception e
+      {:problem (unchecked filename
+                           (ex-data e)
+                           (str "Correct the file, because the checker cannot read it: "
+                                (ex-message e)))})))
+
+(defn- check-source
+  "Return the findings of all the checks for the file `filename`.
+
+   `source` is the result of `read-source`. The levels come from `config`. `tests`
+   and `namespaces` are the definitions in the file."
+  [config filename {:keys [content root]} tests namespaces]
+  (let [file-hints (ignore-hint/hints root)
         level      (fn [{:keys [row] :as finding}]
                      (configuration/level default-linters
                                           config
@@ -160,30 +196,49 @@
            (intention-comment/findings root tests)
            (long-file/findings root content)])))
 
+(defn- check-file
+  "Return `syntax-errors` and the findings of the checks for the file `filename`.
+
+   `syntax-errors` are the findings of clj-kondo for the syntax of the file. If the
+   file is not readable and there are none, return a finding that tells why."
+  [config filename syntax-errors tests namespaces]
+  (let [{:keys [problem] :as source} (read-source filename)]
+    (cond
+      (nil? problem)      (into (vec syntax-errors)
+                                (check-source config filename source tests namespaces))
+      (seq syntax-errors) syntax-errors
+      :else               [problem])))
+
 (defn findings
   "Return the findings for `:paths`, in order of location.
 
    A finding is a map with `:filename`, `:row`, `:col`, `:type`, `:level` and
-   `:message`. Include the findings of clj-kondo for files that it cannot read,
-   because there is no check of these files.
+   `:message`. Include the syntax errors that clj-kondo finds, because the checks of
+   such a file can be incomplete. Also include a finding for each path that the
+   checker cannot check.
+
+   clj-kondo stores the syntax that macros declare in the configuration directory,
+   and uses it in other files from the next run. Thus the first run can miss the
+   tests that a macro of the project defines.
 
    The options are:
    - `:paths`, the files and directories to check
    - `:config-dir`, optional, the directory with the clj-kondo configuration. If
      absent, clj-kondo finds the directory `.clj-kondo` of the project"
   [{:keys [paths config-dir]}]
-  (let [files      (source-files paths)
+  (let [files         (source-files paths)
         {:keys [analysis config] :as analysed} (analyse paths files config-dir)
-        tests      (by-filename (eduction (filter test-definition?)
-                                          (:var-definitions analysis)))
-        namespaces (by-filename (sort-by :row (:namespace-definitions analysis)))
-        unreadable (by-filename (eduction (filter unreadable?)
-                                          (:findings analysed)))]
-    (->> files
-         (into [] (comp (remove #(contains? unreadable %))
-                        (remove #(configuration/excluded-file? config %))))
-         (pmap #(check-file config % (get tests %) (get namespaces %)))
-         (into (into [] cat (vals unreadable)) cat)
+        excluded?     #(configuration/excluded-file? config %)
+        syntax-errors (by-filename (eduction (filter #(= :syntax (:type %)))
+                                             (:findings analysed)))
+        tests         (by-filename (eduction (filter test-definition?)
+                                             (:var-definitions analysis)))
+        namespaces    (by-filename (sort-by :row (:namespace-definitions analysis)))]
+    (->> (into [] (remove excluded?) files)
+         (pmap #(check-file config % (get syntax-errors %) (get tests %)
+                            (get namespaces %)))
+         (into (into [] (remove (comp excluded? :filename)) (path-findings paths))
+               cat)
          (sort-by (juxt :filename :row :col :type)))))
 
 ;;; Task
@@ -231,7 +286,8 @@
   "Check source files as a Babashka task, and exit.
 
    The arguments on the command line are paths, which replace the default paths.
-   Exit with 0 if there are no findings, 2 for warnings and 3 for errors.
+   Exit with 0 if there are no findings, 1 for an option on the command line, 2 for
+   warnings and 3 for errors.
 
    The clj-kondo configuration and ignore hints of the project also apply to the
    linters of this checker.

@@ -8,21 +8,31 @@
   (:require
    [clj-standards.source-lint.configuration :as configuration]
    [clj-standards.source-lint.nodes :as nodes]
-   [clojure.string :as str]
    [rewrite-clj.node :as node]))
 
+(defn- ignore-key?
+  "Return true if `item` is the keyword `:clj-kondo/ignore`."
+  [item]
+  (= ":clj-kondo/ignore" (node/string item)))
+
 (defn- hint-value
-  "Return the value of the hint in `item`, or nil if `item` is not a hint."
+  "Return the value of the hint in `item`, or nil if `item` is not a hint.
+
+   Ignore a hint that is a map without a value for its key, as clj-kondo does."
   [item]
   (when (= :uneval (node/tag item))
-    (let [content (first (into [] (remove nodes/skipped?) (node/children item)))
-          text    (node/string content)]
+    (let [content (first (into [] (remove nodes/skipped?) (node/children item)))]
       (cond
-        (= ":clj-kondo/ignore" text)
+        (ignore-key? content)
         true
 
-        (and (= :map (node/tag content)) (str/includes? text ":clj-kondo/ignore"))
-        (:clj-kondo/ignore (node/sexpr content))))))
+        (= :map (node/tag content))
+        (some (fn [[k v]]
+                (when (and v (ignore-key? k))
+                  (node/sexpr v)))
+              (eduction (remove nodes/skipped?)
+                        (partition-all 2)
+                        (node/children content)))))))
 
 (defn- sibling-hints
   "Return the hints in `items`, the nodes in one form, with their ranges."
