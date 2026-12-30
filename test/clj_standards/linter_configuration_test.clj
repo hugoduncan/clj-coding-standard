@@ -103,9 +103,9 @@
     (testing "the shared configuration has custom checks"
       (is (seq linters)))
     (doseq [linter linters]
+      ;; Built-in linters can also report findings in an example.
       (testing (str linter " reports findings by default")
-        (is (= #{linter} (findings linter {}))))
-      ;; Other linters can report an ignore comment that is now redundant.
+        (is (contains? (findings linter {}) linter)))
       (testing (str linter " reports no findings when a project turns it off")
         (is (not (contains? (findings linter {:linters {linter {:level :off}}})
                             linter)))))))

@@ -69,9 +69,9 @@ replaces the shared hook without a warning.
 
 | Rule | Status | Check, or reason |
 | --- | --- | --- |
-| No docstring in `deftest` | Partial | `:unused-value` finds it by default, but the message does not give the rule. A hook can |
+| No docstring in `deftest` | Checked | `:clj-standards/test-docstring`, a hook on `deftest` |
 | Start with an intention comment | None | Source: find the comment. Review the content |
-| BDD-style forms | None | Hook: require `testing` with a description. Review the wording |
+| BDD-style forms | Partial | `:clj-standards/missing-testing`, a hook on `deftest`, requires `testing` with a description. Review the wording |
 | Fixtures in `test-resources` | Review | A path can be calculated |
 | Informative assertions | Partial | `:missing-test-assertion` and `:is-message-not-string`. A hook can find compound assertions |
 | No `use-fixtures` | Checked | `:discouraged-var` |

@@ -8,7 +8,7 @@ Each check has its own linter name, so that a project can turn it off independen
 `:clj-standards/test-docstring` and `:clj-standards/missing-testing`.
 
 The hook returns nothing, so the built-in linters continue to analyse the form. As a result,
-clj-kondo also reports most docstrings as unused values. The alternative is to return the
+clj-kondo also reports the docstring of a `deftest` form as an unused value. The alternative is to return the
 form without the docstring. That hides the second finding, but makes the hook change the
 code that other linters see.
 

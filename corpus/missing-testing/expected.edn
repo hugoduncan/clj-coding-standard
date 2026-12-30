@@ -1,0 +1,8 @@
+{"test/missing_testing/failing_test.clj"
+ [{:type :clj-standards/missing-testing :level :error :row 6 :col 10
+   :message "Describe the expected behaviour in a testing form."}
+  {:type :clj-standards/missing-testing :level :error :row 10 :col 11
+   :message "Describe the expected behaviour in a testing form."}
+  {:type :clj-standards/missing-testing :level :error :row 15 :col 10
+   :message "Describe the expected behaviour in a testing form."}]
+ "test/missing_testing/passing_test.clj" []}

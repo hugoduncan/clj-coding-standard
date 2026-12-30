@@ -15,8 +15,8 @@ A coding standard for Clojure and Babashka, with tools to help enforce it. See t
   [clj-kondo configuration](../clj-kondo/clj-standards/config.edn) exist.
 - Tests lint the examples in `corpus/` with the clj-kondo configuration. See the
   [rule corpus](../ramora/rule-corpus.md) document.
-- Custom checks exist for generic test names, namespace docstrings and var aliases, as
-  clj-kondo hooks.
+- Custom checks exist for namespace docstrings, var aliases, and the names, docstrings and
+  descriptions of tests, as clj-kondo hooks. One hook does the three checks of `deftest`.
   The [rule enforcement](../ramora/rule-enforcement.md) inventory shows the check for each
   rule, and the rules that have none. The owner has not selected the next check.
 - The tests also examine `.bb` files. clj-kondo needs the paths of these files before the

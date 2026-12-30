@@ -16,6 +16,8 @@
   :clj-standards/var-alias {:level :error}
   :clj-standards/missing-namespace-docstring {:level :warning}
   :clj-standards/generic-test-name {:level :error}
+  :clj-standards/test-docstring {:level :error}
+  :clj-standards/missing-testing {:level :error}
 
   :discouraged-var
   {clojure.test/use-fixtures
@@ -64,8 +66,8 @@
  {:analyze-call
   {clojure.core/def clj-standards.hooks.var-alias/check-def
    clojure.core/ns clj-standards.hooks.namespace-docstring/check-ns
-   clojure.test/deftest clj-standards.hooks.test-name/check-deftest
-   clojure.test/deftest- clj-standards.hooks.test-name/check-deftest}}
+   clojure.test/deftest clj-standards.hooks.deftest/check-deftest
+   clojure.test/deftest- clj-standards.hooks.deftest/check-deftest}}
 
  :ns-groups
  [{:name clj-standards-tests

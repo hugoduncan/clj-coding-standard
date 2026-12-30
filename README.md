@@ -22,7 +22,7 @@ Design choices and exceptions still need a reviewer.
 
 Provisional. The rules, file locations and configuration can change without
 notice. There are no releases. Custom checks exist for var aliases, namespace
-docstrings and generic test names, and more are planned.
+docstrings, and the names, docstrings and descriptions of tests. More are planned.
 
 ## Installation
 
@@ -82,7 +82,7 @@ either can stop a commit or a CI job.
 
 clj-kondo permits only one hook for each var. If your project has its own hook for
 `clojure.core/def`, `clojure.core/ns` or `clojure.test/deftest`, it replaces the hook of
-the standard without a warning.
+the standard without a warning. The hook for `deftest` does three checks.
 
 To turn off a rule, override it in your project's `.clj-kondo/config.edn`. The rules about
 sleeps, mocks and source inspection in tests are in the group `clj-standards-tests`:
