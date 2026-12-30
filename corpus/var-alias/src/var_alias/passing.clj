@@ -28,6 +28,14 @@
   "Function that formats a name. A caller can bind a different function."
   str/capitalize)
 
+(def ^{:dynamic true} *parse-name*
+  "Function that reads a name. The declaration has a different notation."
+  str/trim)
+
+#_{:clj-kondo/ignore [:uninitialized-var]}
+(def ^{:dynamic true, :doc "Name in use. It has no initial value."}
+  *current-name*)
+
 (def loading-namespace
   "Namespace that was current when this file was loaded."
   *ns*)

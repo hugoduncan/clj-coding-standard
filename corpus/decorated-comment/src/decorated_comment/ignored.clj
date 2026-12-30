@@ -26,3 +26,11 @@
   "Return the number of words in `text`."
   [text]
   (count (re-seq #"\w+" text)))
+
+(defn first-line
+  "Return the first line of `text`."
+  [text]
+  #_{:clj-kondo/ignore [:clj-standards/decorated-comment]}
+  #_{:clj-kondo/ignore [:clj-standards/missing-intention-comment]}
+  ;; ---- A hint can be in a form, and before a different hint.
+  (re-find #"[^\n]*" text))

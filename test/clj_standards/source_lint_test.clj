@@ -203,7 +203,8 @@
         with-ns      (assoc-in with-group
                                [:config-in-ns 'example.word-test]
                                (at-level :warning))
-        with-ns-meta (str "{:clj-kondo/config '" (pr-str (at-level :error)) "}")]
+        ;; clj-kondo also permits this configuration without a quote.
+        with-ns-meta (str "{:clj-kondo/config " (pr-str (at-level :error)) "}")]
     (doseq [[label level options]
             [["a group of namespaces has priority over the project"
               :info {:local-config with-group}]
@@ -357,16 +358,23 @@
       (is (= {:exit 0 :out "errors: 0, warnings: 0\n" :err ""}
              (run-source-lint project-dir {} "src/selected.clj"))))))
 
+(deftest source-lint-ignores-errors-in-files-of-other-types
+  ;; clj-kondo also reads the data files next to source files. An error in them is
+  ;; not a finding of this checker.
+  (with-consumer-project [project-dir {:example-dir example-dir}]
+    (write-files! project-dir {"src/valid.clj"  "(ns valid)\n"
+                               "src/broken.edn" "{:a"})
+    (testing "a syntax error in a data file has no effect"
+      (is (= {:exit 0 :out "errors: 0, warnings: 0\n" :err ""}
+             (run-source-lint project-dir {} "src"))))))
+
 (deftest source-lint-succeeds-without-source-files
-  ;; A new project can have no source files. A file of a different type is not
-  ;; source, so an error in it is not a finding of this checker.
+  ;; A new project can have no source files.
   (with-consumer-project [project-dir {:example-dir example-dir}]
     (fs/create-dirs (fs/path project-dir "empty"))
-    (write-files! project-dir {"data/broken.edn" "{:a"})
-    (doseq [directory ["empty" "data"]]
-      (testing (str "the directory " directory " has no findings")
-        (is (= {:exit 0 :out "errors: 0, warnings: 0\n" :err ""}
-               (run-source-lint project-dir {} directory)))))
+    (testing "an empty directory has no findings"
+      (is (= {:exit 0 :out "errors: 0, warnings: 0\n" :err ""}
+             (run-source-lint project-dir {} "empty"))))
     (testing "a project without the default paths has nothing to check"
       (is (= {:exit 0 :out "No paths to check.\n" :err ""}
              (run-source-lint project-dir {:default-paths ["absent"]}))))))

@@ -4,6 +4,8 @@
 ;;; Reading
 
 ;; A reader needs only the first word -- the others are noise.
+;; -- Two characters are not decoration --
+;; ***Emphasis*** is not decoration, and can also be at the ***end***
 ;;
 ;; - A list item
 ;; * Another item

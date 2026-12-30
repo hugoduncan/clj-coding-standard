@@ -3,7 +3,8 @@
   (:require
    [babashka.fs :as fs]
    [clj-standards.consumer-project :refer [lint shared-config-file
-                                           with-consumer-project]]
+                                           with-consumer-project
+                                           write-files!]]
    [clj-standards.source-lint :as source-lint]
    [clojure.edn :as edn]
    [clojure.test :refer [deftest is testing]]))
@@ -72,9 +73,15 @@
   ;; findings for permitted code.
   (testing "the standard"
     (doseq [example-dir (example-dirs)]
-      (testing (str "reports the expected findings for " example-dir)
-        (with-consumer-project [project-dir {:example-dir example-dir}]
-          (is (= (expected-findings example-dir) (lint project-dir))))))))
+      (with-consumer-project [project-dir {:example-dir example-dir}]
+        (let [expected (expected-findings example-dir)
+              actual   (lint project-dir)]
+          (testing (str "has expected findings for each file of " example-dir)
+            (is (= (set (keys expected)) (set (keys actual)))))
+          ;; Compare one file at a time, so that a failure shows only that file.
+          (doseq [[path file-findings] expected]
+            (testing (str "reports the expected findings for " example-dir "/" path)
+              (is (= file-findings (get actual path))))))))))
 
 (deftest each-configured-rule-has-a-failing-example
   ;; Without this test, a new rule could be added without an example, and
@@ -91,6 +98,18 @@
       (doseq [rule rules]
         (testing (str "has a failing example for " rule)
           (is (some #(demonstrates? % rule) findings)))))))
+
+(deftest clj-kondo-permits-a-hint-for-each-source-check
+  ;; clj-kondo does not do these checks, so it would report that their hints are
+  ;; redundant. A new check must be in the exclusions of `:redundant-ignore`.
+  (doseq [linter (keys source-lint/default-linters)]
+    (testing (str "a hint for " linter " gives no finding")
+      (with-consumer-project [project-dir {:example-dir "corpus/defmulti"}]
+        (write-files! project-dir
+                      {"src/hinted.clj"
+                       (str "#_{:clj-kondo/ignore [" linter "]}\n"
+                            "(ns hinted\n  \"Example of a hint.\")\n")})
+        (is (= [] (get (lint project-dir) "src/hinted.clj")))))))
 
 (deftest local-configuration-turns-off-each-custom-check
   ;; D6 lets a project turn off each check independently. A custom check comes

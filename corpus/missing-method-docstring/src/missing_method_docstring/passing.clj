@@ -12,7 +12,7 @@
   (size [store]
     "Return the number of values."))
 
-(defprotocol ^:private Internal
+(defprotocol ^{:private true} Internal
   (reset-store! [store]))
 
 (defn compact-all!

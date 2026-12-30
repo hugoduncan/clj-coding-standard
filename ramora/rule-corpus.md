@@ -60,12 +60,15 @@ findings must have an empty vector:
    permits hints for it.
 
 A test fails if a rule in the configuration or the source checker has no failing example.
+Another test fails if clj-kondo does not permit hints for a linter of the source checker.
 
 ## Test set-up
 
 The namespace `clj-standards.consumer-project` copies an example to a temporary project
 and installs the configuration as [the README](../README.md) describes. Use
-`with-consumer-project` and `lint` in new tests. `lint` runs clj-kondo two times, because
+`with-consumer-project` and `lint` in new tests. Use `write-files!` to add files that only
+one test needs, so that the test does not depend on the number of findings in an example.
+`lint` runs clj-kondo two times, because
 clj-kondo uses the syntax that macros declare only from the second run. It adds the
 findings of the source checker. The option `:local-config` gives the
 temporary project its own configuration.
