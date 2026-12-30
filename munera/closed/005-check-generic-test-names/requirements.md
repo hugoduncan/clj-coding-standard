@@ -8,7 +8,7 @@ generic suffix.
 ## Context
 
 The skill tells authors to avoid suffixes such as `-test` and `-works`. In
-[task 004](../../closed/004-inventory-rule-enforcement/implementation.md), 93% of the measured tests
+[task 004](../004-inventory-rule-enforcement/implementation.md), 93% of the measured tests
 had such a suffix. The project owner selected this rule as the first custom check, with
 the level `:error`.
 

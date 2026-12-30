@@ -10,6 +10,4 @@
 
 ## In progress
 
-- [ ] [005 Check generic test names](open/005-check-generic-test-names/requirements.md)
-
 ## In review

@@ -14,14 +14,15 @@ a tool can find.
 - The [coding skill](skills/clojure-coding-standards/SKILL.md) tells a coding
   agent what to do. Developers can read it too.
 - The [clj-kondo configuration](clj-kondo/clj-standards/config.edn) checks the rules
-  that the built-in linters can express.
+  that the built-in linters can express. Hooks in the same directory check other rules.
 
 Design choices and exceptions still need a reviewer.
 
 ## Status
 
 Provisional. The rules, file locations and configuration can change without
-notice. There are no releases. Custom checks are planned but do not exist yet.
+notice. There are no releases. One custom check exists, for generic test names, and
+more are planned.
 
 ## Installation
 
@@ -71,12 +72,16 @@ Otherwise, the first run in a new checkout can report false errors.
 All the rules are on by default. A warning or an error gives a non-zero exit code, so
 either can stop a commit or a CI job.
 
-To turn off a rule, override it in your project's `.clj-kondo/config.edn`. The rules that
-apply only to tests are in the group `clj-standards-tests`:
+clj-kondo permits only one hook for each var. If your project has its own hook for
+`clojure.test/deftest`, it replaces the hook of the standard without a warning.
+
+To turn off a rule, override it in your project's `.clj-kondo/config.edn`. The rules about
+sleeps, mocks and source inspection in tests are in the group `clj-standards-tests`:
 
 ```clojure
 {:config-paths ["clj-standards"]
  :linters {:missing-docstring {:level :off}
+           :clj-standards/generic-test-name {:level :off}
            :discouraged-var {clojure.core/defmulti {:level :off}}}
  :config-in-ns
  {clj-standards-tests

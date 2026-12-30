@@ -33,7 +33,7 @@ common usage.
   or a different tool.
 - Limit: clj-kondo is not designed to check comments and layout, so some rules can
   need a different tool.
-- Observed: the shared configuration uses only built-in linters at this time.
+- Observed: the shared configuration uses built-in linters and one hook.
 
 ## Relationships
 

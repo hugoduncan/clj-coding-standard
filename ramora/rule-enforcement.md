@@ -3,7 +3,7 @@
 This inventory shows how tools enforce each rule of the
 [coding skill](../skills/clojure-coding-standards/SKILL.md). Requirement
 [R2](../systura/decisions/cljstd/requirements/R2-make-rules-enforceable-by-tools.md)
-asks for a check, or a reason for no check, for each rule. Update the inventory when you
+asks for a check, or a reason, for each rule. Update the inventory when you
 change a rule or a check.
 
 | Status | Meaning |
@@ -85,7 +85,7 @@ replaces the shared hook without a warning.
 
 | Rule | Status | Check, or reason |
 | --- | --- | --- |
-| No generic suffix | None | Hook on `deftest` |
+| No generic suffix | Checked | `:clj-standards/generic-test-name`, a hook on `deftest` |
 | Name the behaviour, not the implementation | Review | Needs the meaning |
 | Requirement identifiers in metadata | None | Hook: needs the identifier pattern of the project |
 

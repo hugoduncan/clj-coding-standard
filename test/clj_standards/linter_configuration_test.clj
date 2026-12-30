@@ -80,6 +80,21 @@
         (testing (str "has a failing example for " rule)
           (is (some #(demonstrates? % rule) findings)))))))
 
+(deftest local-configuration-turns-off-a-custom-check
+  ;; D6 lets a project turn off each check independently. A custom check comes
+  ;; from a hook, so it must obey the configuration as a built-in linter does.
+  (testing "a custom check that a project turns off"
+    (let [linter   :clj-standards/generic-test-name
+          findings (fn [local-config]
+                     (with-consumer-project
+                       [project-dir {:example-dir  "corpus/generic-test-name"
+                                     :local-config local-config}]
+                       (into #{} (comp cat (map :type)) (vals (lint project-dir)))))]
+      (testing "reports findings before the change"
+        (is (= #{linter} (findings {}))))
+      (testing "reports no findings after the change"
+        (is (= #{} (findings {:linters {linter {:level :off}}})))))))
+
 (deftest local-configuration-overrides-only-the-specified-rule
   ;; README.md tells consumers that they can change one rule in their own
   ;; configuration. The other shared rules must continue to apply.

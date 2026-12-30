@@ -48,7 +48,9 @@ findings must have an empty vector:
    exception. Put the example in `test/` if the rule applies only to tests.
 3. Obey all the other rules of the standard in the examples.
 4. Write the expected findings before you run the tests.
-5. Add the rule to the configuration and run `bb test`.
+5. Add the rule to the configuration and run `bb test`. If the rule needs a hook, put the
+   hook in `clj-kondo/clj-standards/clj_standards/hooks/`, and give its linter a name in
+   the `clj-standards` namespace.
 
 A test fails if a rule in the configuration has no failing example.
 

@@ -13,6 +13,7 @@
 
   :missing-test-assertion {:level :error}
   :is-message-not-string {:level :error}
+  :clj-standards/generic-test-name {:level :error}
 
   :discouraged-var
   {clojure.test/use-fixtures
@@ -56,6 +57,11 @@
    {:level :warning
     :arities #{2}
     :message "Prefer the transducer arity of take."}}}
+
+ :hooks
+ {:analyze-call
+  {clojure.test/deftest clj-standards.hooks.test-name/check-deftest
+   clojure.test/deftest- clj-standards.hooks.test-name/check-deftest}}
 
  :ns-groups
  [{:name clj-standards-tests
