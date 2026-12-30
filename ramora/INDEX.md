@@ -9,6 +9,8 @@ Start here. Then read only the documents that apply to the current question.
   coding standard.
 - [clj-kondo configuration](../clj-kondo/clj-standards.edn): the rules that the
   built-in linters check.
+- [Continuous integration](continuous-integration.md): the GitHub Actions workflow, and
+  how to run it locally.
 - [Rule corpus](rule-corpus.md): the examples that test the rules, and how to add one.
 
 ## Add a document

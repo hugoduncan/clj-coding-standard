@@ -81,6 +81,9 @@ Install the commit hooks with `bb install-hooks`. They check the links in docume
 run the tests. To run only the tests, use `bb test`. The [rule corpus](ramora/rule-corpus.md) document
 tells you how to add an example for a rule.
 
+GitHub Actions runs the same checks. See
+[continuous integration](ramora/continuous-integration.md).
+
 ## AI usage
 
 This project is developed with the help of AI coding agents.

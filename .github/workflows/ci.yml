@@ -1,0 +1,64 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    name: Commit checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      # Babashka needs Java to get the dependencies in bb.edn.
+      - uses: actions/setup-java@v6.3.0
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: DeLaGuardo/setup-clojure@13.8.0
+        with:
+          bb: '1.13.232'
+          clj-kondo: '2026.12.07'
+      - uses: actions/setup-python@v7.1.0
+        with:
+          python-version: '3.13'
+      - name: Install pre-commit
+        run: python -m pip install pre-commit==4.7.0
+      - name: Install lychee
+        shell: bash
+        env:
+          VERSION: 0.24.2
+          SHA256_X86_64: 1f4e0ef7f6554a6ed33dd7ac144fb2e1bbed98598e7af973042fc5cd43951c9a
+          SHA256_AARCH64: 91a7bd65685da41b90ccb9bc867a3d649a7818042dae04ff405e55a25bddee4c
+        run: |
+          set -euo pipefail
+          # act uses the architecture of the local computer.
+          case "$(uname -m)" in
+            x86_64) arch=x86_64 sha256=$SHA256_X86_64 ;;
+            aarch64) arch=aarch64 sha256=$SHA256_AARCH64 ;;
+            *) echo "Unsupported architecture: $(uname -m)" >&2; exit 1 ;;
+          esac
+          archive="lychee-$arch-unknown-linux-gnu.tar.gz"
+          install_dir="$RUNNER_TEMP/lychee"
+          mkdir -p "$install_dir"
+          cd "$install_dir"
+          curl --fail --location --show-error --silent --remote-name \
+            "https://github.com/lycheeverse/lychee/releases/download/lychee-v$VERSION/$archive"
+          echo "$sha256  $archive" | sha256sum --check
+          tar -xzf "$archive" --strip-components=1
+          echo "$install_dir" >> "$GITHUB_PATH"
+      - name: Report tool versions
+        run: |
+          bb --version
+          clj-kondo --version
+          lychee --version
+          pre-commit --version
+      - name: Run the commit checks
+        run: bb pre-commit
