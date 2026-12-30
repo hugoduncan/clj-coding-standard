@@ -43,7 +43,7 @@ A coding standard for Clojure and Babashka, with tools to help enforce it. See t
 - Requirements and decisions: the `cljstd` model, in the
   [requirements index](../systura/decisions/requirements-index.tsv) and the
   [decisions index](../systura/decisions/decisions-index.tsv).
-- Lessons: `mementum/memories/` and `mementum/knowledge/`. Both are empty.
+- Lessons: `mementum/memories/`. There are no knowledge pages in `mementum/knowledge/`.
 
 ## Commands
 
