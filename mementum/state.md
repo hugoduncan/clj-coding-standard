@@ -15,8 +15,8 @@ A coding standard for Clojure and Babashka, with tools to help enforce it. See t
   [clj-kondo configuration](../clj-kondo/clj-standards.edn) exist.
 - Custom checks are planned but do not exist. There is no Clojure source code and
   there are no tests.
-- The coding skill does not satisfy requirement R1 at this time. Task 001 owns the
-  correction.
+- The coding skill contains only language-level rules, as requirement R1 specifies.
+- There are no open tasks.
 
 ## Where to look
 
