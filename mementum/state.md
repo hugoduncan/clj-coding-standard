@@ -33,7 +33,8 @@ A coding standard for Clojure and Babashka, with tools to help enforce it. See t
 - The tests need clj-kondo 2026.05.25 or later on the `PATH`.
 - This repository uses its own clj-kondo configuration, through `.clj-kondo/config.edn`.
 - The tools follow the project tooling instructions. See [AGENTS.md](../AGENTS.md).
-- There are no open tasks.
+- Task [016](../munera/open/016-check-protocol-method-docstrings/requirements.md) is planned,
+  but not started. It adds a check for the docstrings of protocol methods.
 
 ## Where to look
 
