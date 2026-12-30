@@ -430,6 +430,64 @@
       (is (= ["test/b.clj" "test/nested/a.clj"]
              (reported-files (run-source-lint project-dir {} "test")))))))
 
+(deftest linked-file-has-each-finding-one-time
+  ;; clj-kondo examines a file one time, although links give it more than one name.
+  ;; The checker must use the same name, or it cannot find the tests of the file.
+  (with-consumer-project [project-dir {:example-dir example-dir}]
+    (write-files! project-dir {"shared/a.clj" (str uncommented-test ";; ----\n")
+                               "test/b.clj"   "(ns b)\n"})
+    (fs/create-sym-link (fs/path project-dir "test" "nested") "../shared")
+    (doseq [paths [["."] ["shared" "test"] ["test" "shared"]]]
+      (testing (str "the paths " paths " give the findings for the name without a link")
+        (is (= ["shared/a.clj" "shared/a.clj"]
+               (reported-files (apply run-source-lint project-dir {} paths))))))))
+
+(deftest exclusion-of-a-link-does-not-exclude-its-file
+  ;; An opt-out must stay as narrow as its author wrote it.
+  (with-consumer-project
+    [project-dir {:example-dir  example-dir
+                  :local-config {:exclude-files "^test/nested"}}]
+    (write-files! project-dir {"shared/a.clj" uncommented-test
+                               "test/b.clj"   "(ns b)\n"})
+    (fs/create-sym-link (fs/path project-dir "test" "nested") "../shared")
+    (testing "the file has a finding for its other name"
+      (is (= ["shared/a.clj"]
+             (reported-files (run-source-lint project-dir {} "test" "shared")))))
+    (testing "the excluded name has no finding"
+      (is (= [] (reported-files (run-source-lint project-dir {} "test")))))))
+
+(deftest parent-of-a-linked-directory-is-in-the-target-of-the-link
+  ;; If the checker removed `link/..` from the path, it would examine a different file.
+  (with-consumer-project [project-dir {:example-dir example-dir}]
+    (write-files! project-dir {"other/a.clj"      uncommented-test
+                               "other/deep/b.clj" "(ns b)\n"})
+    (fs/create-sym-link (fs/path project-dir "link") "other/deep")
+    (doseq [[path expected] [["link/../a.clj" ["link/../a.clj"]]
+                             ["link/.." ["other/a.clj"]]]]
+      (testing (str "the path " path " gives the finding of the file")
+        (is (= expected
+               (reported-files (run-source-lint project-dir {} path))))))))
+
+(deftest source-lint-ignores-a-directory-with-the-name-of-a-source-file
+  ;; The extension of a directory does not make it a file.
+  (with-consumer-project [project-dir {:example-dir example-dir}]
+    (write-files! project-dir {"src/data.clj/a.clj" uncommented-test})
+    (testing "only the file in the directory has a finding"
+      (is (= ["src/data.clj/a.clj"]
+             (reported-files (run-source-lint project-dir {} "src")))))))
+
+(deftest exclude-files-permits-a-file-of-a-different-type
+  ;; A commit hook can give all the changed files. An exclusion must not hide an
+  ;; incorrect path.
+  (with-consumer-project
+    [project-dir {:example-dir  example-dir
+                  :local-config {:exclude-files "notes|absent"}}]
+    (write-files! project-dir {"notes.md" "# Notes\n"})
+    (testing "only the path that does not exist has a finding, one time"
+      (is (= ["absent"]
+             (reported-files
+              (run-source-lint project-dir {} "notes.md" "absent" "./absent")))))))
+
 (deftest source-lint-checks-the-comments-of-a-file-with-a-syntax-error
   ;; clj-kondo gives the type `:syntax` also to errors in forms that it can read. An
   ;; author must see all the findings in one run.
@@ -439,19 +497,42 @@
       (is (= [[2 :syntax] [3 :clj-standards/decorated-comment]]
              (mapv (juxt :row :type) (source-findings project-dir ["src"])))))))
 
+(defn- nested-calls
+  "Return the text of a file that contains `depth` nested function calls."
+  [depth]
+  (str "(ns broken)\n(def a "
+       (str/join (repeat depth "(inc ")) "0" (str/join (repeat depth ")")) ")\n"))
+
 (deftest unreadable-file-does-not-hide-the-findings-of-other-files
-  ;; If a project turns off `:syntax`, clj-kondo does not report the file. The checker
-  ;; must then report it, because it cannot check it.
-  (with-consumer-project [project-dir {:example-dir  example-dir
-                                       :local-config {:linters
-                                                      {:syntax {:level :off}}}}]
-    (write-files! project-dir {"src/broken.clj" "(ns broken"
-                               "src/valid.clj"  uncommented-test})
-    (testing "the unreadable file and the other file each have a finding"
-      (is (= [["src/broken.clj" :file :error]
-              ["src/valid.clj" :clj-standards/missing-intention-comment :error]]
-             (mapv (juxt :filename :type :level)
-                   (source-findings project-dir ["src"])))))))
+  ;; The checker must report each file that it or clj-kondo cannot read, at any level
+  ;; of `:syntax`, because the file has no complete check.
+  (doseq [[label level content location]
+          [["a syntax error that clj-kondo does not report" :off
+            "(ns broken)\n(foo" [2 5]]
+           ["a syntax error with a level that does not stop a commit" :info
+            "(ns broken)\n(foo" [2 5]]
+           ["a hint that the checker cannot read" :off
+            "#_{:clj-kondo/ignore [{:a}]}\n(ns broken)\n" [0 0]]
+           ["nested forms that only clj-kondo cannot read" :error
+            (nested-calls 900) [0 0]]
+           ["nested forms that no tool can read" :error (nested-calls 4000) [0 0]]]]
+    (testing label
+      (with-consumer-project [project-dir {:example-dir  example-dir
+                                           :local-config {:linters
+                                                          {:syntax {:level level}}}}]
+        (write-files! project-dir {"src/broken.clj" content
+                                   "src/valid.clj"  uncommented-test})
+        (let [{broken "src/broken.clj" valid "src/valid.clj"}
+              (group-by :filename (source-findings project-dir ["src"]))]
+          (testing "gives an error for the file"
+            (is (= [[:error location]]
+                   (into []
+                         (comp (filter #(= :file (:type %)))
+                               (map (juxt :level (juxt :row :col))))
+                         broken))))
+          (testing "does not hide the finding of the other file"
+            (is (= [:clj-standards/missing-intention-comment]
+                   (mapv :type valid)))))))))
 
 (deftest source-lint-succeeds-without-source-files
   ;; A new project can have no source files.
@@ -472,7 +553,9 @@
     (doseq [[label path location]
             [["a file with a syntax error" "src" "src/broken.clj:1:1: error: "]
              ["a file of a different type" "notes.md" "notes.md:0:0: error: "]
-             ["a path that does not exist" "absent" "absent:0:0: error: "]]]
+             ["a path that does not exist" "absent" "absent:0:0: error: "]
+             ["a path through a directory that does not exist" "absent/../src"
+              "absent/../src:0:0: error: "]]]
       (testing (str label " gives an error")
         (let [{:keys [exit out]} (run-source-lint project-dir {} path)]
           (is (= 3 exit))

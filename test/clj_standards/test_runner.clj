@@ -19,9 +19,13 @@
         (sort (fs/glob test-dir "**_test.clj"))))
 
 (defn run
-  "Run the tests in the directory `test`, and exit with 1 if one fails."
+  "Run the tests in the directory `test`, and exit with 1 if one fails.
+
+   Throw ExceptionInfo if there are no tests, because they would seem to pass."
   []
   (let [namespaces (test-namespaces "test")]
+    (when (empty? namespaces)
+      (throw (ex-info "No test namespaces found" {:test-dir "test"})))
     (run! require namespaces)
     (let [{:keys [fail error]} (apply t/run-tests namespaces)]
       (when (pos? (+ fail error))
