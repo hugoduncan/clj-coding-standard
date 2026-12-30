@@ -6,3 +6,4 @@ D5	cljstd	Require Macros to Declare Their Syntax	systura/decisions/cljstd/decisi
 D6	cljstd	Enforce Rules Strictly by Default	systura/decisions/cljstd/decisions/D6-enforce-rules-strictly-by-default.md
 D7	cljstd	Distribute the Linter Configuration as One Directory	systura/decisions/cljstd/decisions/D7-distribute-the-linter-configuration-as-one-directory.md
 D8	cljstd	Give the Preferred Fix in Each Message	systura/decisions/cljstd/decisions/D8-give-the-preferred-fix-in-each-message.md
+D9	cljstd	Use Forwarding Functions Instead of Var Aliases	systura/decisions/cljstd/decisions/D9-use-forwarding-functions-instead-of-var-aliases.md

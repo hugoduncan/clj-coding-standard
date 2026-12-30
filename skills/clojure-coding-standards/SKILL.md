@@ -39,7 +39,16 @@ Language-level Clojure coding standards for maintainable, readable code.
 
 λ forward_decl(f). permitted(forward_decl(f)) ↔ mutually_recursive(f) ∧ (¬mutually_recursive(f) → ¬forward_decl(f))
 
-Use vars directly from their defining namespace; do not def a local alias.
+Use vars directly from their defining namespace; do not def a local alias. If a namespace
+must offer a function of another namespace, write a forwarding function:
+
+```clojure
+;; Not (def print-report analyze/print-report)
+(defn print-report
+  "Print `report` for a reader."
+  [report]
+  (analyze/print-report report))
+```
 
 - Prefer pure functions.
 
