@@ -15,8 +15,9 @@ A coding standard for Clojure and Babashka, with tools to help enforce it. See t
   [clj-kondo configuration](../clj-kondo/clj-standards/config.edn) exist.
 - The [source checker](../src/clj_standards/source_lint.clj), `source-lint`, checks the
   rules that clj-kondo cannot check. It is a Babashka library. It checks for intention
-  comments in tests, for decorated comments, for files with more than 800 lines, and for
-  locals that hide other locals. It obeys the configuration and the ignore hints of clj-kondo, which it uses as a Babashka pod. It reports input that
+  comments in tests, for decorated comments, for files with more than 800 lines, for
+  locals that hide other locals, and for prose that breaks four rules of Simplified Technical
+  English. Vale checks the prose. Without Vale, the checker skips it with a warning. It obeys the configuration and the ignore hints of clj-kondo, which it uses as a Babashka pod. It reports input that
   it cannot check, and continues with the other files.
 - Tests lint the examples in `corpus/` with both tools. See the
   [rule corpus](../ramora/rule-corpus.md) document.
@@ -31,7 +32,7 @@ A coding standard for Clojure and Babashka, with tools to help enforce it. See t
   on GitHub and locally with act.
 - The coding skill contains only language-level rules, as requirement R1 specifies. The
   rule for macros is the one exception.
-- The tests need clj-kondo 2026.05.25 or later on the `PATH`.
+- The tests need clj-kondo 2026.05.25 or later, and Vale, on the `PATH`. CI installs both.
 - This repository uses its own clj-kondo configuration, through `.clj-kondo/config.edn`.
 - The tools follow the project tooling instructions. See [AGENTS.md](../AGENTS.md).
 - `cljdev` runs the tests in a Babashka REPL. Its settings are in

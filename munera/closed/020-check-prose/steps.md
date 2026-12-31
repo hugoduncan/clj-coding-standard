@@ -5,5 +5,5 @@
 - [x] Add the examples and tests.
 - [x] Write the check.
 - [x] Measure the check on real projects.
-- [ ] Install Vale in CI.
-- [ ] Update the documents and close the task.
+- [x] Install Vale in CI.
+- [x] Update the documents and close the task.
