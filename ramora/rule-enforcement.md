@@ -31,6 +31,8 @@ Use the first tool that has the necessary information:
    `source-lint` reads this data.
 4. **Source:** `source-lint`, for a rule about comments, layout or a whole file. It reads the
    source with rewrite-clj.
+5. **Prose:** Vale, for a rule about words or sentences. `source-lint` finds the prose and
+   runs Vale with the [rules of the standard](../resources/clj_standards/source_lint/vale/).
 
 A var can have only one hook. A hook of a project replaces the shared hook without a
 warning.

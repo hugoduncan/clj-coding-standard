@@ -12,8 +12,11 @@ needs a new tool.
 The workflow gives the version of each tool. If you change the clj-kondo version, also
 run `bb test` with that version locally, because the expected findings can change.
 
-If you change the lychee version, also change the two checksums. Get them from the
-`.sha256` files of the lychee release.
+If you change the version of lychee or Vale, also change its two checksums. Get them from the
+`.sha256` files of the lychee release, or the checksums file of the Vale release. Also run
+`bb test` with a new Vale version locally.
+
+CI must have Vale. Without it, `source-lint` skips the check of prose, and the tests fail.
 
 ## Run the workflow locally
 

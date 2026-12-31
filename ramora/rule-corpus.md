@@ -7,8 +7,8 @@ gives the reasons for this design.
 
 ## Run the tests
 
-Install [Babashka](https://babashka.org) and
-[clj-kondo](https://github.com/clj-kondo/clj-kondo). Then run this command from the root
+Install [Babashka](https://babashka.org),
+[clj-kondo](https://github.com/clj-kondo/clj-kondo) and [Vale](https://vale.sh). Then run this command from the root
 of the repository:
 
 ```bash
@@ -16,7 +16,7 @@ bb test
 ```
 
 The tests need clj-kondo 2026.05.25 or later. The messages and locations are correct for
-2026.12.07. A different version can give different results.
+2026.12.07, and for Vale 3.33.1. A different version can give different results.
 
 ## Layout
 
@@ -56,7 +56,9 @@ findings must have an empty vector:
    hook in `clj-kondo/clj-standards/clj_standards/hooks/`, and give its linter the
    name `:clj-standards/<directory name>`. A test uses this name to check the opt-out.
    If the rule is about comments, layout, a whole file or relations between forms, add it to
-   `clj-standards.source-lint` instead.
+   `clj-standards.source-lint` instead. If the rule is about prose, add a Vale rule with the
+   name of the linter to `resources/clj_standards/source_lint/vale/`, and add the linter to
+   `clj-standards.source-lint.vale`.
    Also add its linter to `:redundant-ignore` in the configuration, so that clj-kondo
    permits hints for it.
 

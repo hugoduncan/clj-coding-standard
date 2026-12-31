@@ -16,7 +16,8 @@ a tool can find.
 - The [clj-kondo configuration](clj-kondo/clj-standards/config.edn) checks the rules
   that the built-in linters can express. Hooks in the same directory check other rules.
 - The [source checker](src/clj_standards/source_lint.clj), `source-lint`, checks the rules
-  that clj-kondo cannot check, about comments, locals and the length of files.
+  that clj-kondo cannot check, about comments, locals and the length of files. It uses Vale
+  to check the prose in code.
 
 Design choices and exceptions still need a reviewer.
 
@@ -25,8 +26,8 @@ Design choices and exceptions still need a reviewer.
 Provisional. The rules, file locations and configuration can change without
 notice. There are no releases. Custom checks exist for var aliases, the
 docstrings of namespaces and protocol methods, and the names, docstrings, descriptions and
-intention comments of tests. Other checks find decorated comments, long files and locals
-that hide other locals. More are planned.
+intention comments of tests. Other checks find decorated comments, long files, locals
+that hide other locals, and prose that is not simple. More are planned.
 
 ## Installation
 
@@ -62,7 +63,8 @@ cp -R skills/clojure-coding-standards "$PROJECT/.claude/skills/"
 
 ### Source checker
 
-1. Install [Babashka](https://babashka.org), Java, Git and clj-kondo.
+1. Install [Babashka](https://babashka.org), Java, Git and clj-kondo. To check prose, also
+   install [Vale](https://vale.sh).
 2. Add the library and the task to `bb.edn` in your project. If the file exists, add the
    entries to its `:deps` and `:tasks` maps:
 
@@ -72,7 +74,7 @@ cp -R skills/clojure-coding-standards "$PROJECT/.claude/skills/"
             :git/sha "ad09957c662e9d4ca454f4869c73130f254d11be"}}
     :tasks
     {source-lint
-     {:doc      "Check the comments, locals and length of Clojure files"
+     {:doc      "Check the comments, prose, locals and length of Clojure files"
       :requires ([clj-standards.source-lint :as source-lint])
       :task     (source-lint/run)}}}
    ```
@@ -136,10 +138,24 @@ It reports these problems:
 - a file with more than 800 lines, including comments and blank lines
 - a local that hides another local, unless its value comes from the hidden local and no
   later code uses the hidden local, as in `(let [id (or id :samples)] ...)`
+- a sentence of more than 25 words, a contraction such as `don't`, a semicolon, or a word such
+  as `utilize` that has a simple alternative, in the prose of the code
 - a file with a syntax error
 - a path that does not exist, or a file that is not a `.clj`, `.cljc` or `.bb` file
 
 To examine other paths by default, use the option `:default-paths` of `source-lint/run`.
+
+The prose is the text in comments, docstrings, the descriptions in `testing` and the messages
+in `is`. The checker does not examine code examples, indented text, tables or inline code in
+backticks. If Vale is not on the `PATH`, the checker skips the prose and writes a warning,
+which does not change the exit code. Thus also install Vale in CI. The checker uses only its
+own Vale rules, not the Vale configuration of your project. These are the linters, and you can
+turn off each one:
+
+- `:clj-standards/long-sentence`
+- `:clj-standards/contraction`
+- `:clj-standards/semicolon`
+- `:clj-standards/unapproved-word`
 
 The skill tells authors to declare the syntax of macros for clj-kondo. The
 `:clj-kondo/macroexpand-hook` declaration needs clj-kondo 2026.05.25 or later. Older

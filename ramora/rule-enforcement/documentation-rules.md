@@ -7,7 +7,7 @@ The [index](../rule-enforcement.md) gives the meaning of each status.
 
 | Rule | Status | Check, or reason |
 | --- | --- | --- |
-| Simplified Technical English | None | Source: extract the text for a prose linter such as Vale |
+| Simplified Technical English | Partial | `:clj-standards/long-sentence`, `:clj-standards/contraction`, `:clj-standards/semicolon` and `:clj-standards/unapproved-word`, in `source-lint` with Vale. Review the other rules, such as the active voice |
 | `;;;` for sections, without decoration | Partial | `:clj-standards/decorated-comment`, in `source-lint`. It cannot find a heading with `;;`, but finds decoration |
 | Docstring for each public function and protocol method | Checked | `:missing-docstring`, and `:clj-standards/missing-method-docstring`, a hook on `defprotocol` |
 | Docstring for each namespace | Checked | `:clj-standards/missing-namespace-docstring`, a hook on `ns` |

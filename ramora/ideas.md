@@ -21,10 +21,6 @@ because they can give many false findings.
   nondeterminism in tests. The current checks find only some of these, such as
   `Thread/sleep`. A call that the tool cannot resolve does not show that a function is pure
   or impure.
-- **Prose:** extract comments, docstrings, test descriptions and assertion messages, and
-  use Vale to check them for Simplified Technical English. Give each finding its position
-  in the original file. Exclude strings that are program data. `source-lint` already reads
-  the comments, so it can possibly do the extraction.
 
 ## Changes to rules
 
@@ -33,7 +29,6 @@ and how to respond. This becomes important at the first release.
 
 ## Order of work
 
-1. Prose, because `source-lint` already reads the source.
-2. Relations between forms, which need clj-kondo analysis: forward declarations and reads of
+1. Relations between forms, which need clj-kondo analysis: forward declarations and reads of
    dynamic vars.
-3. Uncertain checks: pipelines and the isolation of tests.
+2. Uncertain checks: pipelines and the isolation of tests.

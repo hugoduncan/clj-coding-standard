@@ -55,6 +55,29 @@ jobs:
           echo "$sha256  $archive" | sha256sum --check
           tar -xzf "$archive" --strip-components=1
           echo "$install_dir" >> "$GITHUB_PATH"
+      # Without Vale, the source checker skips the prose and gives only a warning.
+      - name: Install Vale
+        shell: bash
+        env:
+          VERSION: 3.33.1
+          SHA256_X86_64: 72ea3b5b3fd73a06c036e30327feba0d0f90b76bb0921164be389f3feeea6bf1
+          SHA256_AARCH64: 5b1f5264c0062dbeda43b1e8ed05d7217089082c1789117652f5804775eb0e7b
+        run: |
+          set -euo pipefail
+          case "$(uname -m)" in
+            x86_64) arch=64-bit sha256=$SHA256_X86_64 ;;
+            aarch64) arch=arm64 sha256=$SHA256_AARCH64 ;;
+            *) echo "Unsupported architecture: $(uname -m)" >&2; exit 1 ;;
+          esac
+          archive="vale_${VERSION}_Linux_$arch.tar.gz"
+          install_dir="$RUNNER_TEMP/vale"
+          mkdir -p "$install_dir"
+          cd "$install_dir"
+          curl --fail --location --show-error --silent --remote-name \
+            "https://github.com/vale-cli/vale/releases/download/v$VERSION/$archive"
+          echo "$sha256  $archive" | sha256sum --check
+          tar -xzf "$archive" vale
+          echo "$install_dir" >> "$GITHUB_PATH"
       - name: Report tool versions
         run: |
           bb --version
@@ -62,5 +85,6 @@ jobs:
           cljfmt --version
           lychee --version
           pre-commit --version
+          vale --version
       - name: Run the commit checks
         run: bb pre-commit

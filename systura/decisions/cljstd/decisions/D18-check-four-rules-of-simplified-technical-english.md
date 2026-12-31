@@ -41,6 +41,7 @@ in six projects.
 - Expected cost: an existing project can get hundreds of findings. It must correct them or opt
   out.
 - Limit: prose without findings can still break other rules of Simplified Technical English.
+- Limit: Vale does not count inline code as words, so a sentence with code can be longer.
 - Limit: ASD-STE100 permits only 20 words in a sentence of a procedure. The check cannot
   identify a procedure, so it uses the limit for descriptions.
 
