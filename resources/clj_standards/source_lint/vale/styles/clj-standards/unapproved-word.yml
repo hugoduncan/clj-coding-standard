@@ -1,0 +1,33 @@
+# Add a word only if ASD-STE100 does not approve it, if one alternative is almost always
+# correct, and if the word is not a term of programming.
+extends: substitution
+message: "Write `%s` in place of `%s`."
+level: error
+ignorecase: true
+swap:
+  commence: start
+  commences: starts
+  commenced: started
+  commencing: starting
+  due to: because of
+  ensure: make sure
+  ensures: makes sure
+  ensured: made sure
+  ensuring: making sure
+  facilitate: help
+  facilitates: helps
+  facilitated: helped
+  facilitating: helping
+  in order to: to
+  obtain: get
+  obtains: gets
+  obtained: got
+  obtaining: getting
+  prior to: before
+  upon: 'on'
+  utili[sz]e: use
+  utili[sz]es: uses
+  utili[sz]ed: used
+  utili[sz]ing: using
+  via: through
+  whilst: while

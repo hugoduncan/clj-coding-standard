@@ -1,0 +1,7 @@
+extends: occurrence
+message: "Split the sentence, because it has more than 25 words."
+level: error
+scope: sentence
+max: 25
+# A word can contain punctuation, as in `twenty-five` and `:max-line-length`.
+token: '\S*\w\S*'

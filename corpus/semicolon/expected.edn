@@ -1,0 +1,8 @@
+{"src/semicolon/failing.clj"
+ [{:type :clj-standards/semicolon :level :error :row 2 :col 28
+   :message "Write two sentences in place of the semicolon."}
+  {:type :clj-standards/semicolon :level :error :row 4 :col 27
+   :message "Write two sentences in place of the semicolon."}
+  {:type :clj-standards/semicolon :level :error :row 7 :col 27
+   :message "Write two sentences in place of the semicolon."}]
+ "src/semicolon/passing.clj" []}

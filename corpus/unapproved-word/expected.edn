@@ -1,0 +1,10 @@
+{"src/unapproved_word/failing.clj"
+ [{:type :clj-standards/unapproved-word :level :error :row 2 :col 17
+   :message "Write `uses` in place of `utilizes`."}
+  {:type :clj-standards/unapproved-word :level :error :row 4 :col 4
+   :message "Write `make sure` in place of `Ensure`."}
+  {:type :clj-standards/unapproved-word :level :error :row 4 :col 37
+   :message "Write `before` in place of `prior to`."}
+  {:type :clj-standards/unapproved-word :level :error :row 7 :col 36
+   :message "Write `through` in place of `via`."}]
+ "src/unapproved_word/passing.clj" []}

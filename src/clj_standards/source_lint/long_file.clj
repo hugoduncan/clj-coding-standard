@@ -2,8 +2,7 @@
   "Check that a file does not have too many lines."
   (:require
    [clj-standards.source-lint.nodes :as nodes]
-   [clojure.string :as str]
-   [rewrite-clj.node :as node]))
+   [clojure.string :as str]))
 
 (def ^:private max-lines
   "Largest number of lines that a file can have."
@@ -17,15 +16,6 @@
       line-ends
       (inc line-ends))))
 
-(defn- first-form-location
-  "Return the `:row` and `:col` of the first form in `root`, or of its start."
-  [root]
-  (-> (into [] (comp (remove nodes/skipped?) (take 1)) (node/children root))
-      (peek)
-      (meta)
-      (or {:row 1 :col 1})
-      (select-keys [:row :col])))
-
 (defn findings
   "Return a finding if the file with the text `content` is too long.
 
@@ -34,7 +24,7 @@
   [root content]
   (let [lines (line-count content)]
     (if (< max-lines lines)
-      [(assoc (first-form-location root)
+      [(assoc (nodes/first-form-location root)
               :type :clj-standards/long-file
               :message (str "Split the file, because it has " lines
                             " lines and the limit is " max-lines "."))]

@@ -2,8 +2,7 @@
   "Tests of the `source-lint` task in a project that installs it."
   (:require
    [babashka.fs :as fs]
-   [babashka.process :as process]
-   [clj-standards.consumer-project :refer [isolated-env source-findings
+   [clj-standards.consumer-project :refer [run-source-lint source-findings
                                            with-consumer-project write-files!]]
    [clj-standards.source-lint :as source-lint]
    [clojure.string :as str]
@@ -22,34 +21,6 @@
   (str/join (repeat 800 "\n")))
 
 ;;; Task
-
-(defn- install-task!
-  "Register `source-lint` in the `bb.edn` file of `project-dir`.
-
-   `task-options` is the argument of the task."
-  [project-dir task-options]
-  (spit (fs/file project-dir "bb.edn")
-        (pr-str
-         {:deps  {'io.github.hugoduncan/clj-coding-standard
-                  {:local/root (str (fs/absolutize "."))}}
-          :tasks {'source-lint
-                  {:requires '([clj-standards.source-lint :as source-lint])
-                   :task     (list 'source-lint/run task-options)}}})))
-
-(defn- run-source-lint
-  "Install the task in `project-dir`, run it and return `:exit`, `:out` and `:err`.
-
-   `args` are the arguments on the command line."
-  [project-dir task-options & args]
-  (install-task! project-dir task-options)
-  (select-keys (apply process/shell
-                      {:dir       (str project-dir)
-                       :out       :string
-                       :err       :string
-                       :continue  true
-                       :extra-env (isolated-env project-dir)}
-                      "bb" "source-lint" args)
-               [:exit :out :err]))
 
 (defn- reported-files
   "Return the filename in each finding of `result`, in the order of the output."
@@ -133,6 +104,8 @@
                                " (:require [clojure.test :as t]))\n"
                                hint
                                "\n;; ----\n"
+                               ";; Don't write this; ensure that it has more words than "
+                               "the limit: " (str/join " " (range 26)) ".\n"
                                "(t/deftest a (t/testing \"a\"\n"
                                "  (t/is (fn [b] (fn [b] b)))))\n"
                                blank-lines)})
@@ -142,10 +115,14 @@
 
 (def ^:private default-findings
   "Findings of the example file when a project changes nothing."
-  #{[:clj-standards/decorated-comment :error]
+  #{[:clj-standards/contraction :error]
+    [:clj-standards/decorated-comment :error]
     [:clj-standards/long-file :error]
+    [:clj-standards/long-sentence :error]
     [:clj-standards/missing-intention-comment :error]
-    [:clj-standards/shadowed-local :error]})
+    [:clj-standards/semicolon :error]
+    [:clj-standards/shadowed-local :error]
+    [:clj-standards/unapproved-word :error]})
 
 (deftest each-clj-kondo-mechanism-disables-only-the-specified-check
   ;; D13: an author disables a source check in the same way as a clj-kondo linter,

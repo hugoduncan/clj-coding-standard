@@ -1,0 +1,19 @@
+{"src/contraction/failing.clj"
+ [{:type :clj-standards/contraction :level :error :row 2 :col 17
+   :message "Write the full words in place of `doesn't`."}
+  {:type :clj-standards/contraction :level :error :row 4 :col 19
+   :message "Write the full words in place of `isn't`."}
+  {:type :clj-standards/contraction :level :error :row 5 :col 4
+   :message "Write the full words in place of `It's`."}
+  {:type :clj-standards/contraction :level :error :row 7 :col 33
+   :message "Write the full words in place of `can’t`."}
+  {:type :clj-standards/contraction :level :error :row 8 :col 9
+   :message "Write the full words in place of `We'll`."}
+  {:type :clj-standards/contraction :level :error :row 15 :col 18
+   :message "Write the full words in place of `doesn't`."}]
+ "src/contraction/passing.clj" []
+ "test/contraction/failing_test.clj"
+ [{:type :clj-standards/contraction :level :error :row 8 :col 28
+   :message "Write the full words in place of `isn't`."}
+  {:type :clj-standards/contraction :level :error :row 9 :col 30
+   :message "Write the full words in place of `wasn't`."}]}

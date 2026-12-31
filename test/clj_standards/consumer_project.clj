@@ -1,8 +1,8 @@
 (ns clj-standards.consumer-project
   "Lint example projects that install the standard.
 
-   The set-up follows the installation instructions in README.md, so that the
-   tests use the tools of the standard in the same way as a consumer project."
+   The set-up follows the installation instructions in README.md. Thus the tests use the
+   tools of the standard in the same way as a consumer project."
   (:require
    [babashka.fs :as fs]
    [babashka.process :as process]
@@ -109,9 +109,44 @@
         (map (fn [finding]
                (update finding :filename
                        #(str (fs/relativize project-dir %)))))
-        (source-lint/findings
-         {:paths      (mapv #(str (fs/path project-dir %)) paths)
-          :config-dir (str (fs/path project-dir ".clj-kondo"))})))
+        (:findings
+         (source-lint/check
+          {:paths      (mapv #(str (fs/path project-dir %)) paths)
+           :config-dir (str (fs/path project-dir ".clj-kondo"))}))))
+
+(defn- install-task!
+  "Register `source-lint` in the `bb.edn` file of `project-dir`.
+
+   `task-options` is the argument of the task."
+  [project-dir task-options]
+  (spit (fs/file project-dir "bb.edn")
+        (pr-str
+         {:deps  {'io.github.hugoduncan/clj-coding-standard
+                  {:local/root (str (fs/absolutize "."))}}
+          :tasks {'source-lint
+                  {:requires '([clj-standards.source-lint :as source-lint])
+                   :task     (list 'source-lint/run task-options)}}})))
+
+(defn run-source-lint-with-env
+  "Install the task in `project-dir`, run it and return `:exit`, `:out` and `:err`.
+
+   `env` is a map of additional environment variables, and `args` are the arguments on
+   the command line."
+  [env project-dir task-options & args]
+  (install-task! project-dir task-options)
+  (select-keys (apply process/shell
+                      {:dir       (str project-dir)
+                       :out       :string
+                       :err       :string
+                       :continue  true
+                       :extra-env (merge (isolated-env project-dir) env)}
+                      (str (fs/which "bb")) "source-lint" args)
+               [:exit :out :err]))
+
+(defn run-source-lint
+  "Do `run-source-lint-with-env` without additional environment variables."
+  [project-dir task-options & args]
+  (apply run-source-lint-with-env {} project-dir task-options args))
 
 (defn lint
   "Lint the `src` and `test` directories of `project-dir`.

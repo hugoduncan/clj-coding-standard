@@ -26,10 +26,14 @@
 
   ;; The source checker applies the hints for these linters.
   :redundant-ignore
-  {:exclude [:clj-standards/decorated-comment
+  {:exclude [:clj-standards/contraction
+             :clj-standards/decorated-comment
              :clj-standards/long-file
+             :clj-standards/long-sentence
              :clj-standards/missing-intention-comment
-             :clj-standards/shadowed-local]}
+             :clj-standards/semicolon
+             :clj-standards/shadowed-local
+             :clj-standards/unapproved-word]}
 
   :discouraged-var
   {clojure.test/use-fixtures

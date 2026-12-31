@@ -19,14 +19,6 @@
                           (take-while nodes/skipped?))]
     (boolean (some comment-text? (eduction after-name after-macro)))))
 
-(defn- forms-by-location
-  "Return a map from `[row col]` to each list in `root`."
-  [root]
-  (into {}
-        (comp (filter #(= :list (node/tag %)))
-              (map (juxt (comp (juxt :row :col) meta) identity)))
-        (nodes/all-nodes root)))
-
 (defn findings
   "Return a finding for each test in `root` without an intention comment.
 
@@ -36,7 +28,7 @@
    definition without a form at its location, because a clj-kondo hook can give it the
    location of a different node."
   [root definitions]
-  (let [forms (forms-by-location root)]
+  (let [forms (nodes/forms-by-location root)]
     (into []
           (comp (filter (fn [{:keys [row col]}]
                           (when-let [test-form (get forms [row col])]

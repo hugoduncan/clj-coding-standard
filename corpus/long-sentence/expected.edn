@@ -1,0 +1,6 @@
+{"src/long_sentence/failing.clj"
+ [{:type :clj-standards/long-sentence :level :error :row 4 :col 28
+   :message "Split the sentence, because it has more than 25 words."}
+  {:type :clj-standards/long-sentence :level :error :row 9 :col 6
+   :message "Split the sentence, because it has more than 25 words."}]
+ "src/long_sentence/passing.clj" []}

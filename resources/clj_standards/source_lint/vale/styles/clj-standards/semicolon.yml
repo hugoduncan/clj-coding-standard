@@ -1,0 +1,7 @@
+extends: existence
+message: "Write two sentences in place of the semicolon."
+level: error
+nonword: true
+tokens:
+  # Only a semicolon after a word separates sentences. A run such as `;;;` is a name.
+  - '(?<![\s;]);(?=\s|$)'

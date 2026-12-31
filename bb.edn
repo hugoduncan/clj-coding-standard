@@ -1,4 +1,4 @@
-{:paths ["src" "test"]
+{:paths ["resources" "src" "test"]
  :deps {io.github.hugoduncan/bb-task-lib
         {:git/sha "bf60067b311fcd063026572850af7b1c08b07442"}}
  :tasks

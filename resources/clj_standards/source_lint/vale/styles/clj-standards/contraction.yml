@@ -1,0 +1,11 @@
+extends: existence
+message: "Write the full words in place of `%s`."
+level: error
+ignorecase: true
+tokens:
+  - '\w+n[’'']t'
+  - '\w+[’''](?:re|ve|ll)'
+  - 'I[’'']m'
+  - '(?:I|you|he|she|it|we|they)[’'']d'
+  # Other words with this ending can be possessive, such as the name of an owner.
+  - '(?:he|here|how|it|let|she|that|there|what|when|where|who|why)[’'']s'
