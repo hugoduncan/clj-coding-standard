@@ -20,6 +20,12 @@ D15	related-to	D6
 D16	addresses	R2
 D16	related-to	D14
 D16	related-to	D6
+D17	addresses	R2
+D17	related-to	D13
+D17	related-to	D14
+D18	addresses	R2
+D18	related-to	D17
+D18	related-to	D6
 D2	addresses	R2
 D3	addresses	R1
 D3	related-to	R2

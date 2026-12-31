@@ -5,6 +5,8 @@ D13	cljstd	Control Source Checks with the clj-kondo Configuration	systura/decisi
 D14	cljstd	Put Checks That clj-kondo Cannot Do in the Source Checker	systura/decisions/cljstd/decisions/D14-put-checks-that-clj-kondo-cannot-do-in-the-source-checker.md
 D15	cljstd	Limit the Length of Lines to 90 Characters	systura/decisions/cljstd/decisions/D15-limit-the-length-of-lines-to-90-characters.md
 D16	cljstd	Permit the Refinement of a Local	systura/decisions/cljstd/decisions/D16-permit-the-refinement-of-a-local.md
+D17	cljstd	Check Prose with Vale	systura/decisions/cljstd/decisions/D17-check-prose-with-vale.md
+D18	cljstd	Check Four Rules of Simplified Technical English	systura/decisions/cljstd/decisions/D18-check-four-rules-of-simplified-technical-english.md
 D2	cljstd	Prefer clj-kondo for Enforcement	systura/decisions/cljstd/decisions/D2-prefer-clj-kondo-for-enforcement.md
 D3	cljstd	Adopt Local Code-Shaper Rules	systura/decisions/cljstd/decisions/D3-adopt-local-code-shaper-rules.md
 D4	cljstd	Test Rules with a Corpus of Examples	systura/decisions/cljstd/decisions/D4-test-rules-with-a-corpus-of-examples.md

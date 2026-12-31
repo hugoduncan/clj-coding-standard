@@ -178,6 +178,11 @@ A test name should allow the verification intent to be understood without readin
 
 Write docstrings, comments and test descriptions succinctly. Use Simplified Technical English.
 
+- Use a maximum of 25 words in a sentence
+- Do not use contractions or semicolons
+- Use simple words: `use`, not `utilize`, and `before`, not `prior to`
+- Put names and code in backticks
+
 ### Comment Hierarchy
 - **Section separators**: Use `;;;` prefix (no decorative lines)
 - **Function docs**: Public functions and protocol methods get docstrings. Document
