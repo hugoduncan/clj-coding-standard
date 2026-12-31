@@ -31,9 +31,9 @@ that hide other locals, and prose that is not simple. More are planned.
 
 ## Installation
 
-The three parts are independent, so install only those that you want. This repository is
-private, so you need access to it. For the skill and the linter configuration, clone it and
-run the commands from its root, with `PROJECT` set to the path of your project.
+The three parts are independent, so install only those that you want. For the skill and the
+linter configuration, clone this repository and run the commands from its root, with
+`PROJECT` set to the path of your project.
 
 ### Skill
 
@@ -70,7 +70,7 @@ cp -R skills/clojure-coding-standards "$PROJECT/.claude/skills/"
 
    ```clojure
    {:deps {io.github.hugoduncan/clj-coding-standard
-           {:git/url "git@github.com:hugoduncan/clj-coding-standard.git"
+           {:git/url "https://github.com/hugoduncan/clj-coding-standard.git"
             :git/sha "07c500d637883172e8df15a7f8b6e484163fe47b"}}
     :tasks
     {source-lint
@@ -102,7 +102,7 @@ directory in your project, and copy it again. For the source checker, replace `:
 with the latest commit:
 
 ```bash
-git ls-remote git@github.com:hugoduncan/clj-coding-standard.git refs/heads/master
+git ls-remote https://github.com/hugoduncan/clj-coding-standard.git refs/heads/master
 ```
 
 ## Usage
@@ -293,3 +293,7 @@ GitHub Actions runs the same checks. See
 ## AI usage
 
 This project is developed with the help of AI coding agents.
+
+## License
+
+[MIT](LICENSE)

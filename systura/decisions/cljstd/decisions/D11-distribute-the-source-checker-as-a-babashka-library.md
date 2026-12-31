@@ -36,7 +36,8 @@ does not apply to a Babashka task.
 
 - Expected benefit: an update changes one SHA.
 - Expected cost: a project uses two installation methods, one for each tool.
-- Limit: a project needs Babashka, Java, and access to this repository, which is private.
+- Limit: a project needs Babashka and Java. It does not need special access, because this
+  repository became public on 2026-12-30.
 - Observed: a separate project installed the library from a local Git repository, as
   `README.md` describes, and got the expected findings.
 
