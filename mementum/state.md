@@ -27,7 +27,7 @@ A coding standard for Clojure and Babashka, with tools to help enforce it. See t
   rule, and the rules that have none.
 - The tests also examine `.bb` files. clj-kondo needs the paths of these files before the
   directories, or it skips them without a message.
-- The GitHub repository is `hugoduncan/clj-coding-standard`. It is private.
+- The GitHub repository is `hugoduncan/clj-coding-standard`. It is public.
 - The [CI workflow](../ramora/continuous-integration.md) runs `bb pre-commit`. It passes
   on GitHub and locally with act.
 - The coding skill contains only language-level rules, as requirement R1 specifies. The
